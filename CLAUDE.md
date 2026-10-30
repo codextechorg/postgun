@@ -50,4 +50,4 @@ Env vars are documented in `.env.example` and `README.md`. `DATABASE_URL` must U
 
 ## Deployment
 
-Coolify uses `docker-compose.yml`, which defines `app`, `worker` and `mariadb` services built from one `Dockerfile`. The `app` service runs `npm run db:migrate && npm start`, and the `worker` service runs `npm run worker`. Both mount the same `storage` volume, which must be shared because uploads are written by the app and read by the worker.
+Coolify uses `docker-compose.yml`, which defines `app` and `worker` services built from one `Dockerfile`. MariaDB is a separate Coolify resource reached through `DATABASE_URL` (the compose resource needs "Connect to Predefined Network"). The `app` service runs `npm run db:migrate && npm start`, and the `worker` service runs `npm run worker`. Both mount the same `storage` volume, which must be shared because uploads are written by the app and read by the worker.
