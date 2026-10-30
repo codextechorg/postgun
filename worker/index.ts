@@ -1,6 +1,7 @@
 // Background sender. Run alongside the web app: `npm run worker`.
 // Claims queued/sending campaigns with a DB lock, so several workers can run safely.
 import "dotenv/config";
+import fs from "node:fs/promises";
 import os from "node:os";
 import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
@@ -10,6 +11,8 @@ import { runCampaign } from "@/lib/sender";
 const CONCURRENCY = Number(process.env.WORKER_CONCURRENCY ?? 3);
 const POLL_MS = 3_000;
 const LOCK_TTL_SECONDS = 120;
+// Touched after every poll that reaches the database; the container healthcheck reads its age.
+const ALIVE_FILE = "/tmp/postgun-worker-alive";
 const workerId = `${os.hostname()}-${process.pid}`.slice(0, 40);
 
 const active = new Map<string, string>(); // campaignId -> lock token
@@ -64,6 +67,7 @@ async function main() {
   while (!stopping) {
     try {
       await tick();
+      await fs.writeFile(ALIVE_FILE, String(Date.now()));
     } catch (err) {
       log(`poll error: ${(err as Error).message}`);
     }
