@@ -7,6 +7,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { createList } from "./actions";
 
 export const metadata = { title: "Lists" };
+const dateFmt = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
 export default async function ListsPage() {
   const user = await requireUser();
@@ -24,18 +25,25 @@ export default async function ListsPage() {
   return (
     <>
       <PageHeader title="Lists" description="Import recipients from CSV or Excel. Every column becomes a merge tag." />
-      <form action={createList} className="mb-6 flex max-w-lg gap-2">
-        <Input name="name" placeholder="New list name, e.g. Summit attendees" required />
-        <SubmitButton pendingText="Creating…">Create list</SubmitButton>
+      <form action={createList} className="mb-8 flex max-w-xl flex-col gap-2 sm:flex-row">
+        <Input name="name" aria-label="List name" placeholder="Name it, e.g. Summit attendees" required />
+        <SubmitButton pendingText="Creating…" className="shrink-0">Create list</SubmitButton>
       </form>
       {lists.length === 0 ? (
-        <EmptyState title="No lists yet">Create a list, then upload your recipients file.</EmptyState>
+        <EmptyState title="No lists yet">
+          Name a list above, then upload a CSV or Excel file. Any column, like name or order number, can go into the email.
+        </EmptyState>
       ) : (
-        <Card className="divide-y divide-stone-100">
+        <Card className="divide-y divide-slate-100">
           {lists.map((l) => (
-            <Link key={l.id} href={`/lists/${l.id}`} className="flex items-center justify-between px-5 py-4 hover:bg-stone-50">
-              <span className="font-medium">{l.name}</span>
-              <span className="text-sm text-stone-500">{Number(l.count).toLocaleString()} contacts</span>
+            <Link key={l.id} href={`/lists/${l.id}`} className="flex items-center justify-between gap-4 px-5 py-4 hover:bg-slate-50">
+              <span className="min-w-0">
+                <span className="block truncate font-semibold">{l.name}</span>
+                <span className="block text-sm text-slate-500">Created {dateFmt.format(l.createdAt)}</span>
+              </span>
+              <span className="shrink-0 text-sm font-semibold tabular-nums">
+                {Number(l.count).toLocaleString()} <span className="font-normal text-slate-500">contacts</span>
+              </span>
             </Link>
           ))}
         </Card>
