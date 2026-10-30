@@ -1,7 +1,8 @@
 import { desc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { requireUser } from "@/lib/auth";
-import { Badge, Button, Card, PageHeader } from "@/components/ui";
+import { Badge, Card, PageHeader } from "@/components/ui";
+import { ConfirmButton } from "@/components/confirm-button";
 import { deleteConnection } from "./actions";
 import { AddConnectionForm, ConnectionActions } from "./forms";
 
@@ -27,30 +28,36 @@ export default async function ConnectionsPage() {
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="font-semibold">{a.label}</h2>
+                  <h2 className="text-lg font-bold tracking-tight">{a.label}</h2>
                   <Badge tone={a.verifiedAt ? "verified" : "failed"}>{a.verifiedAt ? "verified" : "unverified"}</Badge>
                 </div>
-                <p className="mt-1 text-sm text-stone-500">
-                  {a.domain} · {a.region.toUpperCase()} region · key ••••{a.apiKeyHint}
-                </p>
-                <p className="mt-1 text-sm text-stone-500">
-                  Sends as {a.defaultFromName} &lt;{a.defaultFromLocal}@{a.domain}&gt;
-                </p>
+                <dl className="mt-3 grid gap-x-8 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
+                  <dt className="text-slate-500">Domain</dt>
+                  <dd className="font-semibold">{a.domain} ({a.region.toUpperCase()} region)</dd>
+                  <dt className="text-slate-500">API key</dt>
+                  <dd className="font-mono text-xs leading-5">••••{a.apiKeyHint}</dd>
+                  <dt className="text-slate-500">Default sender</dt>
+                  <dd>
+                    {a.defaultFromName} &lt;{a.defaultFromLocal}@{a.domain}&gt;
+                  </dd>
+                </dl>
               </div>
               <form action={deleteConnection}>
                 <input type="hidden" name="id" value={a.id} />
-                <Button variant="danger">Remove</Button>
+                <ConfirmButton variant="danger" message={`Remove ${a.domain}? Draft campaigns using it will need another connection.`}>
+                  Remove
+                </ConfirmButton>
               </form>
             </div>
-            <div className="mt-4">
+            <div className="mt-5 border-t border-rule pt-4">
               <ConnectionActions id={a.id} />
             </div>
           </Card>
         ))}
 
-        <Card className="p-6">
-          <h2 className="mb-1 font-semibold">{accounts.length ? "Add another domain" : "Connect your first domain"}</h2>
-          <p className="mb-5 text-sm text-stone-500">We check the key against Mailgun before saving.</p>
+        <Card className="p-6 sm:p-8">
+          <h2 className="mb-1 text-lg font-bold tracking-tight">{accounts.length ? "Add another domain" : "Connect your first domain"}</h2>
+          <p className="mb-6 text-sm text-slate-500">We check the key against Mailgun before saving. You&apos;ll find these values in your Mailgun dashboard.</p>
           <AddConnectionForm />
         </Card>
       </div>

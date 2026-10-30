@@ -5,7 +5,8 @@ import { db, schema } from "@/db";
 import { RECIPIENT_STATUSES } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { checkBundle, firstContact, getOwnCampaign, listContactCount, readinessIssues } from "@/lib/campaigns";
-import { Badge, Button, Card, PageHeader, cx } from "@/components/ui";
+import { Badge, Button, ButtonLink, Card, PageHeader, Pager, SectionTitle, cx } from "@/components/ui";
+import { ConfirmButton } from "@/components/confirm-button";
 import {
   cancelCampaign,
   deleteCampaign,
@@ -15,13 +16,13 @@ import {
   retryFailed,
 } from "../actions";
 import { ContentEditor } from "./content-editor";
-import { AttachmentsPanel, ConfirmButton, LiveProgress, ReviewPanel, SetupForm } from "./panels";
+import { AttachmentsPanel, LiveProgress, ReviewPanel, SetupForm } from "./panels";
 
 const TABS = [
-  ["setup", "1. Setup"],
-  ["content", "2. Content"],
-  ["attachments", "3. Attachments"],
-  ["review", "4. Review & send"],
+  ["setup", "Setup"],
+  ["content", "Content"],
+  ["attachments", "Attachments"],
+  ["review", "Review & send"],
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
@@ -47,6 +48,13 @@ export default async function CampaignPage({ params, searchParams }: PageProps<"
 
   const isDraft = campaign.status === "draft";
   const tab: Tab = TABS.some(([t]) => t === sp.tab) ? (sp.tab as Tab) : "setup";
+  const next = TABS[TABS.findIndex(([t]) => t === tab) + 1];
+  const stepState: Record<Tab, "done" | "todo" | "optional" | "last"> = {
+    setup: campaign.accountId && campaign.listId && campaign.subject && campaign.fromName && campaign.fromLocal ? "done" : "todo",
+    content: campaign.html.trim() ? "done" : "todo",
+    attachments: campaign.recipientFilePattern ? "done" : "optional",
+    review: "last",
+  };
 
   const header = (
     <PageHeader
@@ -54,7 +62,7 @@ export default async function CampaignPage({ params, searchParams }: PageProps<"
       description={
         <span className="inline-flex items-center gap-2">
           <Badge>{campaign.status}</Badge>
-          {campaign.subject && <span className="truncate">{campaign.subject}</span>}
+          {campaign.subject && <span className="truncate">Subject: {campaign.subject}</span>}
         </span>
       }
       actions={
@@ -81,19 +89,41 @@ export default async function CampaignPage({ params, searchParams }: PageProps<"
   return (
     <>
       {header}
-      <nav className="mb-6 flex gap-1 overflow-x-auto border-b border-stone-200">
-        {TABS.map(([key, label]) => (
-          <Link
-            key={key}
-            href={`?tab=${key}`}
-            className={cx(
-              "-mb-px border-b-2 px-4 py-2.5 text-sm font-medium whitespace-nowrap",
-              tab === key ? "border-brand-500 text-ink" : "border-transparent text-stone-500 hover:text-ink",
-            )}
-          >
-            {label}
-          </Link>
-        ))}
+      <nav aria-label="Campaign steps" className="mb-8">
+        <ol className="flex gap-2 overflow-x-auto pb-1">
+          {TABS.map(([key, label], i) => {
+            const current = tab === key;
+            const state = stepState[key];
+            return (
+              <li key={key} className="min-w-40 flex-1">
+                <Link
+                  href={`?tab=${key}`}
+                  aria-current={current ? "step" : undefined}
+                  className={cx(
+                    "flex items-center gap-3 rounded-md border-t-3 bg-white px-3 py-2.5 transition-colors",
+                    current ? "border-brand-500" : state === "done" ? "border-emerald-600 hover:bg-slate-50" : "border-rule hover:bg-slate-50",
+                  )}
+                >
+                  <span
+                    className={cx(
+                      "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold",
+                      state === "done" ? "bg-emerald-100 text-emerald-800" : current ? "bg-brand-500 text-white" : "bg-slate-100 text-slate-600",
+                    )}
+                    aria-hidden
+                  >
+                    {state === "done" ? "✓" : i + 1}
+                  </span>
+                  <span className="min-w-0">
+                    <span className={cx("block text-sm whitespace-nowrap", current ? "font-bold text-ink" : "font-semibold text-slate-700")}>{label}</span>
+                    <span className="block text-xs whitespace-nowrap text-slate-500">
+                      {state === "done" ? "Done" : state === "optional" ? "Optional" : state === "todo" ? "To do" : "Last step"}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
       </nav>
 
       {tab === "setup" && <SetupTab campaign={campaign} userId={user.id} />}
@@ -110,6 +140,13 @@ export default async function CampaignPage({ params, searchParams }: PageProps<"
       )}
       {tab === "attachments" && <AttachmentsTab campaign={campaign} tags={tags.map((t) => t.key)} />}
       {tab === "review" && <ReviewTab campaign={campaign} listName={list?.name} userEmail={user.email} />}
+      {next && (
+        <div className="mt-8 flex max-w-3xl justify-end border-t border-rule pt-6">
+          <ButtonLink href={`?tab=${next[0]}`} variant="secondary">
+            Continue to {next[1].toLowerCase()}
+          </ButtonLink>
+        </div>
+      )}
     </>
   );
 }
@@ -132,8 +169,8 @@ async function SetupTab({ campaign, userId }: { campaign: schema.Campaign; userI
   return (
     <Card className="max-w-3xl p-6">
       {!accounts.length && (
-        <p className="mb-4 text-sm text-stone-600">
-          You need a Mailgun connection first. <Link href="/connections" className="font-medium text-brand-600 underline">Connect Mailgun</Link>
+        <p className="mb-4 text-sm text-slate-600">
+          You need a Mailgun connection first. <Link href="/connections" className="font-semibold text-brand-600 underline">Connect Mailgun</Link>
         </p>
       )}
       <SetupForm
@@ -184,9 +221,9 @@ async function ReviewTab({ campaign, listName, userEmail }: { campaign: schema.C
     ["From", account ? `${campaign.fromName} <${campaign.fromLocal}@${account.domain}>` : "—"],
     ["Reply-to", campaign.replyTo || "Sender address"],
     ["Subject", campaign.subject || "—"],
-    ["Recipients", listName ? `${listName} · ${count.toLocaleString()} contacts, ${Number(suppressed).toLocaleString()} suppressed` : "—"],
+    ["Recipients", listName ? `${listName}: ${count.toLocaleString()} contacts, ${Number(suppressed).toLocaleString()} suppressed` : "—"],
     ["Shared attachments", String(files.filter((f) => f.kind === "shared").length)],
-    ["Per-recipient files", campaign.recipientFilePattern ? `${campaign.recipientFilePattern}${campaign.recipientFileRename ? ` → ${campaign.recipientFileRename}` : ""}` : "Off"],
+    ["Per-recipient files", campaign.recipientFilePattern ? `${campaign.recipientFilePattern}${campaign.recipientFileRename ? `, renamed to ${campaign.recipientFileRename}` : ""}` : "Off"],
     ["Sending mode", campaign.recipientFilePattern ? "One by one (per-recipient files)" : "Mailgun batch, 500 per request"],
   ];
 
@@ -244,7 +281,7 @@ async function Report({
         {["queued", "sending", "paused", "failed"].includes(s) && (
           <form action={cancelCampaign}>
             {idField}
-            <ConfirmButton variant="danger" message="Cancel this campaign? Unsent emails will not go out.">Cancel</ConfirmButton>
+            <ConfirmButton variant="danger" message="Cancel this campaign? Unsent emails will not go out.">Cancel campaign</ConfirmButton>
           </form>
         )}
       </div>
@@ -255,42 +292,48 @@ async function Report({
         initial={{ status: s, total: campaign.total, sent: campaign.sent, failed: campaign.failed, skipped: campaign.skipped, lastError: campaign.lastError }}
       />
 
-      <div className="mt-10 mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-semibold">Recipients</h2>
-        <div className="flex gap-1 text-sm">
+      <div className="mt-12">
+      <SectionTitle
+        aside={
+        <div className="flex flex-wrap gap-1 rounded-md border border-rule bg-white p-0.5 text-sm">
           {[undefined, ...RECIPIENT_STATUSES].map((st) => (
             <Link
               key={st ?? "all"}
               href={st ? `?status=${st}` : "?"}
-              className={cx("rounded-md px-2.5 py-1 capitalize", status === st ? "bg-ink text-white" : "text-stone-600 hover:bg-stone-100")}
+              aria-current={status === st ? "true" : undefined}
+              className={cx("rounded px-2.5 py-1 font-semibold capitalize", status === st ? "bg-ink text-white" : "text-slate-600 hover:bg-slate-100")}
             >
               {st ?? "All"}
             </Link>
           ))}
         </div>
+        }
+      >
+        Recipients
+      </SectionTitle>
       </div>
       <Card className="overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-stone-200 bg-stone-50 text-xs text-stone-500">
+          <thead className="border-b border-rule bg-slate-50 text-xs text-slate-500">
             <tr>
-              <th className="px-4 py-2 font-medium">Email</th>
-              <th className="px-4 py-2 font-medium">Status</th>
-              <th className="px-4 py-2 font-medium">Detail</th>
+              <th className="px-4 py-2.5 font-semibold">Email</th>
+              <th className="px-4 py-2.5 font-semibold">Status</th>
+              <th className="px-4 py-2.5 font-semibold">Detail</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-stone-100">
+          <tbody className="divide-y divide-slate-100">
             {rows.slice(0, REPORT_PAGE).map((r) => (
               <tr key={r.id}>
                 <td className="px-4 py-2">{r.email}</td>
                 <td className="px-4 py-2"><Badge>{r.status}</Badge></td>
-                <td className="max-w-md truncate px-4 py-2 text-xs text-stone-500" title={r.error ?? r.messageId ?? ""}>
+                <td className="max-w-md truncate px-4 py-2 text-xs text-slate-500" title={r.error ?? r.messageId ?? ""}>
                   {r.error ?? (r.sentAt ? `Sent ${r.sentAt.toISOString().replace("T", " ").slice(0, 19)} UTC` : "")}
                 </td>
               </tr>
             ))}
             {rows.length === 0 && (
               <tr>
-                <td colSpan={3} className="px-4 py-10 text-center text-stone-500">
+                <td colSpan={3} className="px-4 py-10 text-center text-slate-500">
                   {s === "queued" ? "Recipients appear once sending starts" : "No recipients"}
                 </td>
               </tr>
@@ -298,15 +341,15 @@ async function Report({
           </tbody>
         </table>
         {(page > 1 || hasNext) && (
-          <div className="flex justify-end gap-3 border-t border-stone-100 px-4 py-3 text-sm text-stone-500">
-            {page > 1 && <Link href={`?${status ? `status=${status}&` : ""}page=${page - 1}`}>← Prev</Link>}
-            <span>Page {page}</span>
-            {hasNext && <Link href={`?${status ? `status=${status}&` : ""}page=${page + 1}`}>Next →</Link>}
+          <div className="flex justify-end border-t border-slate-100 px-4 py-3">
+            <Pager page={page} hasNext={hasNext} href={(p) => `?${status ? `status=${status}&` : ""}page=${p}`} />
           </div>
         )}
       </Card>
 
-      <h2 className="mt-10 mb-3 font-semibold">Email content</h2>
+      <div className="mt-12">
+        <SectionTitle>Email content</SectionTitle>
+      </div>
       <ContentEditor
         campaignId={campaign.id}
         initialMode={campaign.editorMode}

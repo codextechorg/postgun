@@ -16,7 +16,7 @@ export function AddConnectionForm() {
       {state?.error && <Notice>{state.error}</Notice>}
       {state?.ok && <Notice tone="success">{state.ok}</Notice>}
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Sending domain" hint="Exactly as it appears in Mailgun → Domains">
+        <Field label="Sending domain" hint="Exactly as listed under Domains in Mailgun">
           <Input name="domain" placeholder="mg.example.com" required />
         </Field>
         <Field label="Region" hint="EU if your Mailgun account was created in the EU">
@@ -26,7 +26,7 @@ export function AddConnectionForm() {
           </Select>
         </Field>
       </div>
-      <Field label="API key" hint="Mailgun → API Security → Private API key, or a domain sending key">
+      <Field label="API key" hint="Your private API key (API Security in Mailgun), or a domain sending key">
         <Input name="apiKey" type="password" autoComplete="off" placeholder="key-…" required />
       </Field>
       <div className="grid gap-4 sm:grid-cols-3">
