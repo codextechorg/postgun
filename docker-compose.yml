@@ -1,0 +1,59 @@
+# Coolify: create a "Docker Compose" resource from this repo.
+# Set a domain on the `app` service (port 3000) and fill in the variables Coolify shows.
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      - SERVICE_FQDN_APP_3000
+      - DATABASE_URL=mysql://postgun:${SERVICE_PASSWORD_MARIADB}@mariadb:3306/postgun
+      - SESSION_SECRET=${SERVICE_PASSWORD_64_SESSION}
+      - ENCRYPTION_KEY=${SERVICE_PASSWORD_64_ENCRYPTION}
+      - APP_URL=${SERVICE_FQDN_APP}
+    volumes:
+      - storage:/app/storage
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/login"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  worker:
+    build: .
+    restart: unless-stopped
+    command: ["npm", "run", "worker"]
+    environment:
+      - DATABASE_URL=mysql://postgun:${SERVICE_PASSWORD_MARIADB}@mariadb:3306/postgun
+      - SESSION_SECRET=${SERVICE_PASSWORD_64_SESSION}
+      - ENCRYPTION_KEY=${SERVICE_PASSWORD_64_ENCRYPTION}
+      - APP_URL=${SERVICE_FQDN_APP}
+      - WORKER_CONCURRENCY=${WORKER_CONCURRENCY:-3}
+    volumes:
+      - storage:/app/storage
+    depends_on:
+      app:
+        condition: service_healthy
+
+  mariadb:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      - MARIADB_ROOT_PASSWORD=${SERVICE_PASSWORD_MARIADBROOT}
+      - MARIADB_DATABASE=postgun
+      - MARIADB_USER=postgun
+      - MARIADB_PASSWORD=${SERVICE_PASSWORD_MARIADB}
+    volumes:
+      - mariadb-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  storage:
+  mariadb-data:

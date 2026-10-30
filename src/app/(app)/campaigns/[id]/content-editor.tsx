@@ -1,0 +1,204 @@
+"use client";
+import { useCallback, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import type { EditorRef } from "react-email-editor";
+import { Button, Notice, cx } from "@/components/ui";
+
+// Both editors touch `window`, so load them only in the browser.
+const EmailEditor = dynamic(() => import("react-email-editor").then((m) => m.EmailEditor), {
+  ssr: false,
+  loading: () => <EditorLoading />,
+});
+const MonacoEditor = dynamic(() => import("@monaco-editor/react").then((m) => m.Editor), {
+  ssr: false,
+  loading: () => <EditorLoading />,
+});
+
+function EditorLoading() {
+  return <div className="flex h-full items-center justify-center text-sm text-stone-500">Loading editor…</div>;
+}
+
+const STARTER_HTML = `<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  </head>
+  <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
+    <p>Dear {{name}},</p>
+    <p>Write your message here.</p>
+    <p>Best regards,<br />The team</p>
+  </body>
+</html>`;
+
+type Props = {
+  campaignId: string;
+  initialMode: "design" | "html";
+  initialHtml: string;
+  initialDesign: object | null;
+  tags: { key: string; label: string }[];
+  sample: Record<string, string>;
+  readOnly: boolean;
+};
+
+function fillSample(html: string, sample: Record<string, string>) {
+  return html.replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (_, k: string) => sample[k] ?? `{{${k}}}`);
+}
+
+export function ContentEditor({ campaignId, initialMode, initialHtml, initialDesign, tags, sample, readOnly }: Props) {
+  const [mode, setMode] = useState(initialMode);
+  const [html, setHtml] = useState(initialHtml || (initialMode === "html" ? STARTER_HTML : ""));
+  const [status, setStatus] = useState<{ tone: "error" | "success"; text: string } | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const editorRef = useRef<EditorRef>(null);
+
+  const mergeTags = useMemo(
+    () =>
+      Object.fromEntries(
+        tags.map((t) => [t.key, { name: t.label, value: `{{${t.key}}}`, sample: sample[t.key] || t.label }]),
+      ),
+    [tags, sample],
+  );
+
+  const save = useCallback(
+    async (payload: { editorMode: "design" | "html"; html: string; design: object | null }) => {
+      setSaving(true);
+      setStatus(null);
+      try {
+        const res = await fetch(`/api/campaigns/${campaignId}/content`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error ?? "Save failed");
+        setStatus({ tone: "success", text: "Saved" });
+        setDirty(false);
+      } catch (e) {
+        setStatus({ tone: "error", text: (e as Error).message });
+      } finally {
+        setSaving(false);
+      }
+    },
+    [campaignId],
+  );
+
+  const exportDesign = () =>
+    new Promise<{ html: string; design: object }>((resolve, reject) => {
+      const editor = editorRef.current?.editor;
+      if (!editor) return reject(new Error("Editor is still loading"));
+      editor.exportHtml((data) => resolve({ html: data.html, design: data.design as object }));
+    });
+
+  async function onSave() {
+    if (mode === "html") return save({ editorMode: "html", html, design: null });
+    try {
+      const out = await exportDesign();
+      await save({ editorMode: "design", html: out.html, design: out.design });
+    } catch (e) {
+      setStatus({ tone: "error", text: (e as Error).message });
+    }
+  }
+
+  async function switchToHtml() {
+    if (!confirm("Switch to HTML? The drag-and-drop design is converted to code and can't be edited visually afterwards.")) return;
+    try {
+      const out = await exportDesign();
+      setHtml(out.html);
+      setMode("html");
+      await save({ editorMode: "html", html: out.html, design: null });
+    } catch (e) {
+      setStatus({ tone: "error", text: (e as Error).message });
+    }
+  }
+
+  async function switchToDesign() {
+    if (!confirm("Start a new drag-and-drop design? Your HTML is kept only if you switch back before saving.")) return;
+    setMode("design");
+    setDirty(true);
+  }
+
+  if (readOnly) {
+    return (
+      <div className="overflow-hidden rounded-xl border border-stone-200 bg-white">
+        <iframe title="Email preview" srcDoc={fillSample(initialHtml, sample)} className="h-[70vh] w-full" sandbox="" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex rounded-lg border border-stone-300 bg-white p-0.5 text-sm">
+          {(["design", "html"] as const).map((m) => (
+            <button
+              key={m}
+              onClick={() => (m === mode ? null : m === "html" ? switchToHtml() : switchToDesign())}
+              className={cx(
+                "rounded-md px-3 py-1.5 font-medium",
+                m === mode ? "bg-ink text-white" : "text-stone-600 hover:text-ink",
+              )}
+            >
+              {m === "design" ? "Drag & drop" : "HTML code"}
+            </button>
+          ))}
+        </div>
+        <div className="flex items-center gap-3">
+          {status && <span className={cx("text-sm", status.tone === "error" ? "text-red-700" : "text-emerald-700")}>{status.text}</span>}
+          {dirty && !status && <span className="text-sm text-stone-500">Unsaved changes</span>}
+          <Button onClick={onSave} disabled={saving}>
+            {saving ? "Saving…" : "Save content"}
+          </Button>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap gap-1.5 text-xs text-stone-500">
+        Merge tags:
+        {tags.map((t) => (
+          <code key={t.key} className="rounded bg-stone-100 px-1.5 py-0.5">{`{{${t.key}}}`}</code>
+        ))}
+      </div>
+
+      {mode === "design" ? (
+        <div className="h-[75vh] overflow-hidden rounded-xl border border-stone-200 bg-white">
+          <EmailEditor
+            ref={editorRef}
+            minHeight="75vh"
+            options={{ mergeTags, displayMode: "email" }}
+            onReady={(editor) => {
+              if (initialMode === "design" && initialDesign) {
+                editor.loadDesign(initialDesign as Parameters<typeof editor.loadDesign>[0]);
+              }
+              editor.addEventListener("design:updated", () => setDirty(true));
+            }}
+          />
+        </div>
+      ) : (
+        <div className="grid h-[75vh] gap-3 lg:grid-cols-2">
+          <div className="overflow-hidden rounded-xl border border-stone-200 bg-white">
+            <MonacoEditor
+              language="html"
+              value={html}
+              onChange={(v) => {
+                setHtml(v ?? "");
+                setDirty(true);
+              }}
+              options={{ minimap: { enabled: false }, wordWrap: "on", fontSize: 13, tabSize: 2 }}
+            />
+          </div>
+          <div className="overflow-hidden rounded-xl border border-stone-200 bg-white">
+            <div className="border-b border-stone-100 px-3 py-2 text-xs text-stone-500">Preview with first contact&apos;s data</div>
+            <iframe title="Email preview" srcDoc={fillSample(html, sample)} className="h-full w-full" sandbox="" />
+          </div>
+        </div>
+      )}
+      {mode === "design" && (
+        <Notice tone="info">
+          Insert merge tags from the editor&apos;s text toolbar. An unsubscribe link is added at the bottom automatically if
+          you don&apos;t place <code>{"{{unsubscribe_url}}"}</code> yourself.
+        </Notice>
+      )}
+    </div>
+  );
+}

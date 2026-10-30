@@ -1,0 +1,53 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+@AGENTS.md
+
+## What this is
+
+Postgun is a multi-user platform for designing and sending mass email campaigns through each user's own Mailgun account (API key + domain + US/EU region). It ports the Python scripts in `~/Desktop/Mailer/*/send.py` (Normal, File, Certificates, IBM, Structured mass senders) to a Next.js 16 app plus a separate background worker.
+
+## Commands
+
+```bash
+npm run dev           # web app (http://localhost:3000)
+npm run worker        # background sender (tsx worker/index.ts); needed for campaigns to actually send
+npm run build         # production build
+npm run lint          # eslint
+npm run typecheck     # tsc --noEmit
+npm run db:generate   # after editing src/db/schema.ts; commit the new SQL in drizzle/
+npm run db:migrate    # applies drizzle/ migrations (also creates the database if allowed)
+```
+
+There is no automated test suite. To exercise sending end to end without real email, set `MAILGUN_API_BASE` to a local mock HTTP server; every Mailgun call (verify, suppressions, messages) goes there instead of api(.eu).mailgun.net.
+
+Env vars are documented in `.env.example` and `README.md`. `DATABASE_URL` must URL-encode special characters in the password (`@` → `%40`). `ENCRYPTION_KEY` must never change once users have connected Mailgun (stored keys become undecryptable).
+
+## Architecture
+
+**Two processes, one codebase.** The Next.js app handles UI, auth, uploads and campaign state changes. `worker/index.ts` polls MariaDB, claims campaigns in `queued`/`sending` with an atomic `UPDATE … ORDER BY … LIMIT 1` lock (`locked_by`/`locked_at`, 120s TTL, heartbeat per chunk), and runs `runCampaign` from `src/lib/sender.ts`. The app never sends campaign mail itself. It only flips `campaigns.status`. Test sends are the one exception (`sendTest`). Pause and cancel work because the worker re-reads status before each chunk.
+
+**Campaign lifecycle:** `draft` → (Start) `queued` → worker syncs Mailgun bounces/complaints/unsubscribes into `suppressions`, snapshots the list into `campaign_recipients` (suppressed rows inserted as `skipped`) → `sending` → `completed` | `failed`; also `paused` / `canceled`. Only drafts are editable, and API routes and actions enforce this. Counters on `campaigns` are recomputed from `campaign_recipients` via `refreshCounts`, never incremented.
+
+**Two send modes in `sender.ts`:**
+- Batch (no per-recipient file pattern): up to 500 recipients per Mailgun call using `recipient-variables`. `{{tag}}` merge tags are rewritten to `%recipient.h_tag%` (HTML-escaped values) in the body and `%recipient.t_tag%` (raw) in the subject/headers.
+- Single (when `recipientFilePattern` is set): one request per recipient, 5 concurrent, attaching the file from `UPLOAD_DIR/campaigns/<id>/bundle/` whose name is the rendered pattern, optionally renamed.
+
+**Merge tags** (`src/lib/merge.ts`): `{{key}}` where keys are slugified column labels assigned at import (`lists.columns` stores `{key,label}`). Built-ins: `email`, `unsubscribe_url`, and the internal `list_unsubscribe_url` (header target). `ensureUnsubscribe` appends a footer link if the HTML lacks `{{unsubscribe_url}}`.
+
+**Unsubscribe** is stateless: an HMAC-signed token of `userId:email` (`src/lib/crypto.ts`). `/u/[token]` is the human confirmation page, and `/api/unsubscribe/[token]` handles the RFC 8058 one-click POST.
+
+**Auth**: a jose HS256 JWT in the `pg_session` cookie. `src/proxy.ts` (Next 16's replacement for middleware) does optimistic redirects only. Real checks go through `requireUser()`/`getUser()` in `src/lib/auth.ts`. Every query must scope by `userId` (see `getOwnCampaign`, `ownList`, `ownAccount`).
+
+**Mutations**: small forms use server actions (`src/app/(app)/*/actions.ts`). Large or binary payloads use route handlers under `src/app/api/` (list import, campaign content save, file uploads, status polling). Keep non-action helpers out of `"use server"` files, because every exported async function there becomes a public endpoint.
+
+**Data layer**: Drizzle ORM on mysql2 against MariaDB (chosen over Prisma 7). MariaDB returns JSON columns as strings, so JSON fields use the custom `jsonText` type in `src/db/schema.ts`. Connections run with `time_zone = '+00:00'`. Mailgun API keys are AES-256-GCM encrypted (`encrypt`/`decrypt`).
+
+**Next.js config**: `cacheComponents`/`partialPrefetching` are intentionally disabled, so every route renders dynamically. `src/lib/storage.ts` uses a `turbopackIgnore` comment so the runtime upload dir isn't traced into the build.
+
+**Editors**: `content-editor.tsx` loads `react-email-editor` (Unlayer, stores design JSON + exported HTML) and Monaco via `next/dynamic` with `ssr: false`. Switching design→HTML is one-way.
+
+## Deployment
+
+Coolify uses `docker-compose.yml`, which defines `app`, `worker` and `mariadb` services built from one `Dockerfile`. The `app` service runs `npm run db:migrate && npm start`, and the `worker` service runs `npm run worker`. Both mount the same `storage` volume, which must be shared because uploads are written by the app and read by the worker.
