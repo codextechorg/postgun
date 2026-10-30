@@ -2,7 +2,7 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import type { EditorRef } from "react-email-editor";
-import { Button, Notice, cx } from "@/components/ui";
+import { Button, Notice, Tag, cx } from "@/components/ui";
 
 // Both editors touch `window`, so load them only in the browser.
 const EmailEditor = dynamic(() => import("react-email-editor").then((m) => m.EmailEditor), {
@@ -15,7 +15,7 @@ const MonacoEditor = dynamic(() => import("@monaco-editor/react").then((m) => m.
 });
 
 function EditorLoading() {
-  return <div className="flex h-full items-center justify-center text-sm text-stone-500">Loading editor…</div>;
+  return <div className="flex h-full items-center justify-center text-sm text-slate-500">Loading editor…</div>;
 }
 
 const STARTER_HTML = `<!doctype html>
@@ -121,7 +121,7 @@ export function ContentEditor({ campaignId, initialMode, initialHtml, initialDes
 
   if (readOnly) {
     return (
-      <div className="overflow-hidden rounded-xl border border-stone-200 bg-white">
+      <div className="overflow-hidden rounded-lg border border-rule bg-white">
         <iframe title="Email preview" srcDoc={fillSample(initialHtml, sample)} className="h-[70vh] w-full" sandbox="" />
       </div>
     );
@@ -130,14 +130,15 @@ export function ContentEditor({ campaignId, initialMode, initialHtml, initialDes
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-lg border border-stone-300 bg-white p-0.5 text-sm">
+        <div className="inline-flex rounded-md border border-rule bg-white p-0.5 text-sm" role="group" aria-label="Editor type">
           {(["design", "html"] as const).map((m) => (
             <button
               key={m}
               onClick={() => (m === mode ? null : m === "html" ? switchToHtml() : switchToDesign())}
+              aria-pressed={m === mode}
               className={cx(
-                "rounded-md px-3 py-1.5 font-medium",
-                m === mode ? "bg-ink text-white" : "text-stone-600 hover:text-ink",
+                "rounded px-3 py-1.5 font-semibold",
+                m === mode ? "bg-ink text-white" : "text-slate-600 hover:text-ink",
               )}
             >
               {m === "design" ? "Drag & drop" : "HTML code"}
@@ -145,23 +146,27 @@ export function ContentEditor({ campaignId, initialMode, initialHtml, initialDes
           ))}
         </div>
         <div className="flex items-center gap-3">
-          {status && <span className={cx("text-sm", status.tone === "error" ? "text-red-700" : "text-emerald-700")}>{status.text}</span>}
-          {dirty && !status && <span className="text-sm text-stone-500">Unsaved changes</span>}
+          {status && (
+            <span role="status" className={cx("text-sm font-semibold", status.tone === "error" ? "text-stamp-700" : "text-emerald-700")}>
+              {status.text}
+            </span>
+          )}
+          {dirty && !status && <span className="text-sm text-slate-500">Unsaved changes</span>}
           <Button onClick={onSave} disabled={saving}>
             {saving ? "Saving…" : "Save content"}
           </Button>
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-1.5 text-xs text-stone-500">
+      <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
         Merge tags:
         {tags.map((t) => (
-          <code key={t.key} className="rounded bg-stone-100 px-1.5 py-0.5">{`{{${t.key}}}`}</code>
+          <Tag key={t.key}>{`{{${t.key}}}`}</Tag>
         ))}
       </div>
 
       {mode === "design" ? (
-        <div className="h-[75vh] overflow-hidden rounded-xl border border-stone-200 bg-white">
+        <div className="h-[75vh] overflow-hidden rounded-lg border border-rule bg-white">
           <EmailEditor
             ref={editorRef}
             minHeight="75vh"
@@ -176,7 +181,7 @@ export function ContentEditor({ campaignId, initialMode, initialHtml, initialDes
         </div>
       ) : (
         <div className="grid h-[75vh] gap-3 lg:grid-cols-2">
-          <div className="overflow-hidden rounded-xl border border-stone-200 bg-white">
+          <div className="overflow-hidden rounded-lg border border-rule bg-white">
             <MonacoEditor
               language="html"
               value={html}
@@ -187,8 +192,8 @@ export function ContentEditor({ campaignId, initialMode, initialHtml, initialDes
               options={{ minimap: { enabled: false }, wordWrap: "on", fontSize: 13, tabSize: 2 }}
             />
           </div>
-          <div className="overflow-hidden rounded-xl border border-stone-200 bg-white">
-            <div className="border-b border-stone-100 px-3 py-2 text-xs text-stone-500">Preview with first contact&apos;s data</div>
+          <div className="overflow-hidden rounded-lg border border-rule bg-white">
+            <div className="border-b border-rule px-3 py-2 text-xs font-semibold text-slate-500">Preview with first contact&apos;s data</div>
             <iframe title="Email preview" srcDoc={fillSample(html, sample)} className="h-full w-full" sandbox="" />
           </div>
         </div>
