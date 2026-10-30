@@ -1,4 +1,5 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { siteUrl } from "./site";
 
 // Any long random string works; it is stretched to a 256-bit key.
 function key() {
@@ -44,14 +45,12 @@ export function readUnsubscribeToken(token: string) {
   return { userId: decoded.slice(0, idx), email: decoded.slice(idx + 1) };
 }
 
-const appUrl = () => (process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
-
 // Link shown in the email body.
 export function unsubscribeUrl(userId: string, email: string) {
-  return `${appUrl()}/u/${unsubscribeToken(userId, email)}`;
+  return `${siteUrl()}/u/${unsubscribeToken(userId, email)}`;
 }
 
 // Target of the List-Unsubscribe header (accepts one-click POST).
 export function oneClickUnsubscribeUrl(userId: string, email: string) {
-  return `${appUrl()}/api/unsubscribe/${unsubscribeToken(userId, email)}`;
+  return `${siteUrl()}/api/unsubscribe/${unsubscribeToken(userId, email)}`;
 }

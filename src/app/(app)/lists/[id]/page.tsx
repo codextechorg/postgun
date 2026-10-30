@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { and, desc, eq, like, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
@@ -8,6 +9,15 @@ import { clearList, deleteContacts, deleteList, renameList } from "../actions";
 import { Importer } from "./importer";
 
 const PAGE_SIZE = 50;
+
+export async function generateMetadata({ params }: PageProps<"/lists/[id]">): Promise<Metadata> {
+  const user = await requireUser();
+  const [list] = await db
+    .select({ name: schema.lists.name })
+    .from(schema.lists)
+    .where(and(eq(schema.lists.id, (await params).id), eq(schema.lists.userId, user.id)));
+  return { title: list?.name ?? "List" };
+}
 
 export default async function ListPage({ params, searchParams }: PageProps<"/lists/[id]">) {
   const user = await requireUser();
