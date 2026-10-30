@@ -1,5 +1,9 @@
 // Public URL of the app. Read at request time: Docker builds don't have APP_URL.
-export const siteUrl = () => (process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
+// Coolify's SERVICE_FQDN_* can be a bare host, so default the scheme to https.
+export const siteUrl = () => {
+  const raw = (process.env.APP_URL || "http://localhost:3000").trim().replace(/\/+$/, "");
+  return /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+};
 
 export const site = {
   name: "Postgun",
