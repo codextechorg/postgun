@@ -1,13 +1,52 @@
+import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/auth";
+import { site, siteUrl } from "@/lib/site";
 import { Logo, Postmark } from "@/components/logo";
 import { ButtonLink } from "@/components/ui";
+
+export const metadata: Metadata = {
+  title: { absolute: site.title },
+  alternates: { canonical: "/" },
+  openGraph: { type: "website", siteName: site.name, title: site.title, description: site.description, url: "/" },
+};
 
 const features = [
   ["Your Mailgun, your reputation", "Connect any domain in the US or EU region with an API key. Keys are encrypted at rest."],
   ["Design without code", "Drag-and-drop builder, or paste your own HTML with a live preview."],
   ["A file for every person", "Import CSV or Excel, use {{merge_tags}}, and attach each recipient's own certificate or ticket."],
   ["Clean lists", "Every email gets an unsubscribe link. Mailgun bounces and complaints are skipped automatically."],
+];
+
+const steps = [
+  ["Connect Mailgun", "Paste an API key and pick your sending domain and region. Postgun checks the key before saving it."],
+  ["Import your list", "Upload a CSV or Excel file. Every column becomes a merge tag, so {{name}} or {{course}} just works."],
+  ["Design and attach", "Build the email visually or in HTML, then upload a bundle of files matched to recipients by name."],
+  ["Send and watch", "Start the campaign and follow delivery live. Pause, resume or cancel at any point."],
+];
+
+const faqs = [
+  [
+    "Do I need my own Mailgun account?",
+    "Yes. Postgun sends through your Mailgun API key and domain, in the US or EU region, so the sending reputation stays yours. Keys are encrypted at rest.",
+  ],
+  [
+    "Can I attach a different file to each recipient?",
+    "Yes. Upload a bundle of files and set a filename pattern such as {{id}}.pdf. Each recipient gets the file whose name matches their row, optionally renamed.",
+  ],
+  [
+    "Which list formats can I import?",
+    "CSV, Excel (.xlsx) and plain text files. Column headers become merge tags you can use in the subject, body and attachment names.",
+  ],
+  [
+    "How are unsubscribes, bounces and complaints handled?",
+    "Every email includes an unsubscribe link and a one-click List-Unsubscribe header. Before each campaign Postgun syncs bounces, complaints and unsubscribes from Mailgun and skips those addresses.",
+  ],
+  [
+    "How fast does it send?",
+    "Campaigns without per-recipient files go out in batches of up to 500 recipients per Mailgun request. Failed requests are retried with backoff, and you can retry failed recipients later.",
+  ],
 ];
 
 const recipients = [
@@ -41,8 +80,30 @@ function Envelope({ name, file, i, front }: { name: string; file: string; i: num
 
 export default async function Home() {
   if (await getUser()) redirect("/dashboard");
+  const url = siteUrl();
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      name: site.name,
+      url,
+      description: site.description,
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web",
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: faqs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+    },
+  ];
   return (
     <div className="mx-auto flex min-h-screen max-w-6xl flex-col px-4 sm:px-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
       <header className="flex items-center justify-between py-6">
         <Logo />
         <nav className="flex gap-2">
@@ -82,8 +143,45 @@ export default async function Home() {
         ))}
       </section>
 
-      <footer className="mt-auto border-t border-rule py-8 text-sm text-slate-500">
-        Postgun sends through your Mailgun account. You keep your domain, your keys and your sending reputation.
+      <section id="how-it-works" className="border-t border-rule py-16">
+        <h2 className="text-3xl font-black tracking-tight">How it works</h2>
+        <ol className="mt-8 grid gap-x-12 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+          {steps.map(([title, body], i) => (
+            <li key={title}>
+              <p className="font-mono text-sm text-brand-600">0{i + 1}</p>
+              <h3 className="mt-1 text-lg font-bold tracking-tight">{title}</h3>
+              <p className="mt-2 leading-relaxed text-slate-600">{body}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section id="faq" className="border-t border-rule py-16">
+        <h2 className="text-3xl font-black tracking-tight">Questions</h2>
+        <div className="mt-8 max-w-3xl divide-y divide-rule border-y border-rule">
+          {faqs.map(([q, a]) => (
+            <details key={q} className="group py-4">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-lg font-bold tracking-tight">
+                <h3>{q}</h3>
+                <span className="text-brand-600 transition group-open:rotate-45" aria-hidden>+</span>
+              </summary>
+              <p className="mt-2 leading-relaxed text-slate-600">{a}</p>
+            </details>
+          ))}
+        </div>
+        <div className="mt-10">
+          <ButtonLink href="/register" className="px-5 py-3 text-base">Create free account</ButtonLink>
+        </div>
+      </section>
+
+      <footer className="mt-auto flex flex-col gap-4 border-t border-rule py-8 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+        <p>Postgun sends through your Mailgun account. You keep your domain, your keys and your sending reputation.</p>
+        <nav className="flex shrink-0 gap-5 font-semibold">
+          <Link href="#how-it-works" className="hover:text-ink">How it works</Link>
+          <Link href="#faq" className="hover:text-ink">FAQ</Link>
+          <Link href="/login" className="hover:text-ink">Sign in</Link>
+          <Link href="/register" className="hover:text-ink">Create account</Link>
+        </nav>
       </footer>
     </div>
   );
