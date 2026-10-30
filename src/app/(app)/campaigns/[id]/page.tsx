@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, desc, eq, sql } from "drizzle-orm";
@@ -25,6 +26,12 @@ const TABS = [
   ["review", "Review & send"],
 ] as const;
 type Tab = (typeof TABS)[number][0];
+
+export async function generateMetadata({ params }: PageProps<"/campaigns/[id]">): Promise<Metadata> {
+  const user = await requireUser();
+  const campaign = await getOwnCampaign(user.id, (await params).id);
+  return { title: campaign?.name ?? "Campaign" };
+}
 
 export default async function CampaignPage({ params, searchParams }: PageProps<"/campaigns/[id]">) {
   const user = await requireUser();
