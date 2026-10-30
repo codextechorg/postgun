@@ -1,8 +1,7 @@
-import Link from "next/link";
 import { and, desc, eq, like, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { requireUser } from "@/lib/auth";
-import { Badge, Button, Card, Input, PageHeader } from "@/components/ui";
+import { Badge, Button, Card, Input, PageHeader, Pager, Textarea } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { addSuppressions, removeSuppression } from "./actions";
 
@@ -34,44 +33,45 @@ export default async function SuppressionsPage({ searchParams }: PageProps<"/sup
       />
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div>
-          <form className="mb-3 flex gap-2">
-            <Input name="q" defaultValue={q} placeholder="Search email" className="w-64" />
+          <form className="mb-3 flex gap-2" role="search">
+            <Input name="q" type="search" aria-label="Search by email" defaultValue={q} placeholder="Search email" className="w-64" />
             <Button variant="secondary">Search</Button>
           </form>
-          <Card className="divide-y divide-stone-100">
+          <Card className="divide-y divide-slate-100">
             {rows.map((r) => (
-              <div key={r.id} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
-                <span className="truncate">{r.email}</span>
+              <div key={r.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                <span className="min-w-0 truncate">{r.email}</span>
                 <div className="flex items-center gap-3">
                   <Badge tone={r.reason === "unsubscribe" ? "paused" : r.reason === "manual" ? "draft" : "failed"}>{r.reason}</Badge>
                   <form action={removeSuppression}>
                     <input type="hidden" name="id" value={r.id} />
-                    <button className="text-xs text-stone-500 hover:text-red-700">Remove</button>
+                    <button className="text-xs font-semibold text-slate-500 hover:text-stamp-700" aria-label={`Stop suppressing ${r.email}`}>Remove</button>
                   </form>
                 </div>
               </div>
             ))}
-            {rows.length === 0 && <p className="px-4 py-10 text-center text-sm text-stone-500">Nothing suppressed yet</p>}
+            {rows.length === 0 && (
+              <p className="px-4 py-10 text-center text-sm text-slate-500">
+                {q ? `No suppressed address matches “${q}”` : "No suppressed addresses yet. Unsubscribes and bounces will appear here."}
+              </p>
+            )}
           </Card>
-          {pages > 1 && (
-            <div className="mt-3 flex justify-end gap-3 text-sm text-stone-500">
-              {page > 1 && <Link href={`?q=${encodeURIComponent(q)}&page=${page - 1}`}>← Prev</Link>}
-              <span>Page {page} of {pages}</span>
-              {page < pages && <Link href={`?q=${encodeURIComponent(q)}&page=${page + 1}`}>Next →</Link>}
-            </div>
-          )}
+          <div className="mt-3 flex justify-end">
+            <Pager page={page} pages={pages} href={(p) => `?q=${encodeURIComponent(q)}&page=${p}`} />
+          </div>
         </div>
         <Card className="h-fit p-5">
-          <h2 className="font-semibold">Add addresses</h2>
-          <p className="mt-1 mb-3 text-sm text-stone-500">One per line, or separated by commas.</p>
+          <h2 className="text-lg font-bold tracking-tight">Add addresses</h2>
+          <p className="mt-1 mb-3 text-sm text-slate-500">One per line, or separated by commas.</p>
           <form action={addSuppressions} className="space-y-3">
-            <textarea
+            <Textarea
               name="emails"
               rows={6}
-              className="w-full rounded-lg border border-stone-300 p-3 font-mono text-xs outline-none focus:border-brand-500"
+              aria-label="Addresses to suppress"
+              className="font-mono text-xs"
               placeholder={"someone@example.com\nanother@example.com"}
             />
-            <SubmitButton variant="secondary">Suppress</SubmitButton>
+            <SubmitButton variant="secondary" pendingText="Adding…">Suppress addresses</SubmitButton>
           </form>
         </Card>
       </div>

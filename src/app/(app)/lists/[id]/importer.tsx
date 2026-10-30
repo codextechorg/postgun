@@ -14,6 +14,7 @@ export function Importer({ listId }: { listId: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState("");
+  const [over, setOver] = useState(false);
 
   async function post(mode: "preview" | "import", f: File) {
     const body = new FormData();
@@ -53,8 +54,8 @@ export function Importer({ listId }: { listId: string }) {
       const r = await post("import", file);
       setResult(
         `Imported ${r.imported.toLocaleString()} contacts` +
-          (r.invalid ? ` · ${r.invalid} rows without a valid email skipped` : "") +
-          (r.duplicates ? ` · ${r.duplicates} duplicates merged` : ""),
+          (r.invalid ? `. ${r.invalid} rows without a valid email skipped` : "") +
+          (r.duplicates ? `. ${r.duplicates} duplicates merged` : ""),
       );
       setPreview(null);
       setFile(null);
@@ -68,9 +69,23 @@ export function Importer({ listId }: { listId: string }) {
 
   return (
     <div className="space-y-4">
-      <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-stone-300 bg-stone-50 px-6 py-8 text-center hover:border-brand-500">
-        <span className="text-sm font-medium">{file ? file.name : "Choose a .csv or .xlsx file"}</span>
-        <span className="mt-1 text-xs text-stone-500">First row must be the column headers. Existing emails are updated.</span>
+      <label
+        onDragOver={(e) => {
+          e.preventDefault();
+          setOver(true);
+        }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setOver(false);
+          choose(e.dataTransfer.files[0] ?? null);
+        }}
+        className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed px-6 py-9 text-center transition-colors focus-within:border-brand-500 ${
+          over ? "border-brand-500 bg-brand-50" : "border-slate-300 bg-slate-50 hover:border-brand-500"
+        }`}
+      >
+        <span className="text-sm font-semibold">{file ? file.name : "Drop a .csv or .xlsx file, or click to browse"}</span>
+        <span className="mt-1 text-xs text-slate-500">First row must be the column headers. Existing emails are updated.</span>
         <input
           type="file"
           accept=".csv,.xlsx,.txt"
@@ -80,18 +95,19 @@ export function Importer({ listId }: { listId: string }) {
           onClick={(e) => ((e.target as HTMLInputElement).value = "")}
         />
       </label>
-      {busy && !preview && <p className="text-sm text-stone-500">Reading file…</p>}
+      {busy && !preview && <p className="text-sm text-slate-500">Reading file…</p>}
       {error && <Notice>{error}</Notice>}
       {result && <Notice tone="success">{result}</Notice>}
 
       {preview && (
         <div className="space-y-4">
-          <div className="overflow-x-auto rounded-lg border border-stone-200">
+          <div className="overflow-x-auto rounded-md border border-rule">
+            <p className="border-b border-rule bg-slate-50 px-3 py-2 text-xs text-slate-500">First rows of the file. The highlighted column is used as the email address.</p>
             <table className="w-full text-left text-xs">
-              <thead className="bg-stone-50">
+              <thead>
                 <tr>
                   {preview.headers.map((h, i) => (
-                    <th key={i} className={`px-3 py-2 font-medium ${i === emailColumn ? "text-brand-700" : ""}`}>
+                    <th key={i} className={`px-3 py-2 font-semibold whitespace-nowrap ${i === emailColumn ? "bg-brand-50 text-brand-700" : ""}`}>
                       {h}
                     </th>
                   ))}
@@ -99,9 +115,9 @@ export function Importer({ listId }: { listId: string }) {
               </thead>
               <tbody>
                 {preview.sample.map((row, r) => (
-                  <tr key={r} className="border-t border-stone-100">
+                  <tr key={r} className="border-t border-slate-100">
                     {preview.headers.map((_, i) => (
-                      <td key={i} className="max-w-48 truncate px-3 py-2 text-stone-600">
+                      <td key={i} className={`max-w-48 truncate px-3 py-2 text-slate-600 ${i === emailColumn ? "bg-brand-50/60" : ""}`}>
                         {row[i]}
                       </td>
                     ))}
