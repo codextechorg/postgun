@@ -275,7 +275,8 @@ export async function runCampaign(campaignId: string, heartbeat: () => Promise<b
       try {
         await syncSuppressions(campaign.userId, account);
       } catch (err) {
-        if (err instanceof MailgunError && (err.status === 401 || err.status === 403)) throw new FatalSendError(err.message);
+        // Best effort: keys restricted to sending get 401 on the suppression endpoints
+        // but can still send. A truly bad key fails on the first send in withRetry.
         log(`suppression sync skipped: ${(err as Error).message}`);
       }
       await buildRecipients(campaign);
