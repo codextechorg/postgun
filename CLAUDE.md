@@ -34,6 +34,8 @@ Env vars are documented in `.env.example` and `README.md`. `DATABASE_URL` must U
 - Batch (no per-recipient file pattern): up to 500 recipients per Mailgun call using `recipient-variables`. `{{tag}}` merge tags are rewritten to `%recipient.h_tag%` (HTML-escaped values) in the body and `%recipient.t_tag%` (raw) in the subject/headers.
 - Single (when `recipientFilePattern` is set): one request per recipient, 5 concurrent, attaching the file from `UPLOAD_DIR/campaigns/<id>/bundle/` whose name is the rendered pattern, optionally renamed.
 
+**Sender address rotation** (`rotateFromLocal`, to keep spam rates down on large sends): `SenderRotation` gives every 100 recipients a newly generated local part on the same domain, and the sender name never changes. Batch mode drops to 100 per call while rotating, because each call carries one From header.
+
 **Merge tags** (`src/lib/merge.ts`): `{{key}}` where keys are slugified column labels assigned at import (`lists.columns` stores `{key,label}`). Built-ins: `email`, `unsubscribe_url`, and the internal `list_unsubscribe_url` (header target). `ensureUnsubscribe` appends a footer link if the HTML lacks `{{unsubscribe_url}}`.
 
 **Unsubscribe** is stateless: an HMAC-signed token of `userId:email` (`src/lib/crypto.ts`). `/u/[token]` is the human confirmation page, and `/api/unsubscribe/[token]` handles the RFC 8058 one-click POST.

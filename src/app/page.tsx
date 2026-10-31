@@ -16,7 +16,7 @@ const features = [
   ["Your Mailgun, your reputation", "Connect any domain in the US or EU region with an API key. Keys are encrypted at rest."],
   ["Design without code", "Drag-and-drop builder, or paste your own HTML with a live preview."],
   ["A file for every person", "Import CSV or Excel, use {{merge_tags}}, and attach each recipient's own certificate or ticket."],
-  ["Clean lists", "Every email gets an unsubscribe link. Mailgun bounces and complaints are skipped automatically."],
+  ["Low spam rates", "Every email gets an unsubscribe link, Mailgun bounces and complaints are skipped, and sender address rotation spreads large campaigns across many addresses."],
 ];
 
 const steps = [
@@ -44,8 +44,12 @@ const faqs = [
     "Every email includes an unsubscribe link and a one-click List-Unsubscribe header. Before each campaign Postgun syncs bounces, complaints and unsubscribes from Mailgun and skips those addresses.",
   ],
   [
+    "How does Postgun help keep my spam rate down?",
+    "Turn on sender address rotation and every 100 recipients get a newly generated sender address on your domain, so a large campaign doesn't all come from one address. Your sender name stays the same. Together with suppression syncing and one-click unsubscribe, this keeps complaint and spam rates low.",
+  ],
+  [
     "How fast does it send?",
-    "Campaigns without per-recipient files go out in batches of up to 500 recipients per Mailgun request. Failed requests are retried with backoff, and you can retry failed recipients later.",
+    "Campaigns without per-recipient files go out in batches of up to 500 recipients per Mailgun request, or 100 with sender address rotation on. Failed requests are retried with backoff, and you can retry failed recipients later.",
   ],
 ];
 
@@ -119,7 +123,8 @@ export default async function Home() {
           </h1>
           <p className="mt-6 max-w-lg text-lg leading-relaxed text-slate-600">
             Import your list, design the email, attach a different certificate to every recipient, and send it through
-            your own Mailgun account. Postgun handles batching, retries and unsubscribes.
+            your own Mailgun account. Postgun handles batching, retries, unsubscribes and sender rotation to keep spam
+            rates low.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <ButtonLink href="/register" className="px-5 py-3 text-base">Create free account</ButtonLink>

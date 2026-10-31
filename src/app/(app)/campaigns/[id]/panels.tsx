@@ -82,8 +82,9 @@ export function SetupForm({
           <span>
             <span className="block text-sm font-semibold text-ink">Rotate sender address</span>
             <span className="block text-xs text-slate-500">
-              Every 100 recipients get a newly generated random address, like k3f9x2qa@{account?.domain ?? "domain"}.
-              The sender name stays the same. Set a reply-to so replies reach a mailbox you read.
+              Helps keep your spam rate down on large campaigns by spreading them across many sender addresses. Every
+              100 recipients get a newly generated address, like k3f9x2qa@{account?.domain ?? "domain"}, while the
+              sender name stays the same. Set a reply-to so replies reach a mailbox you read.
             </span>
           </span>
         </label>

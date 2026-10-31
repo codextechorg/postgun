@@ -14,13 +14,15 @@ It is the web version of the `send.py` scripts (Normal / File / Certificates / S
 - Per-recipient attachments: upload files or a ZIP, set a pattern like `certificate {{order}}.jpg`, optionally rename to `{{name}}.jpg`
 - Unsubscribe link in every email (auto-added if missing), RFC 8058 one-click `List-Unsubscribe` header
 - Suppressions: unsubscribes, manual entries, and Mailgun bounces/complaints/unsubscribes (imported before every send)
+- Sender address rotation (optional, per campaign) to keep spam rates down on large sends: every 100 recipients get a
+  newly generated address like `k3f9x2qa@yourdomain`, while the sender name stays the same
 - Background worker with DB locks: pause, resume, cancel, retry failed, live progress, per-recipient log
 
 ## How sending works
 
 | Mode | When | How |
 |---|---|---|
-| Batch | No per-recipient files | 500 recipients per Mailgun call using `recipient-variables` |
+| Batch | No per-recipient files | 500 recipients per Mailgun call using `recipient-variables` (100 with sender address rotation, one address per call) |
 | One by one | Per-recipient files set | 5 parallel requests, each with its own attachment |
 
 Failed requests retry 3 times (longer back-off on HTTP 429). A 401/403 from Mailgun stops the campaign with an error.
