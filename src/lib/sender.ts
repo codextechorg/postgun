@@ -20,6 +20,7 @@ const SINGLE_CHUNK = 50;
 const SINGLE_CONCURRENCY = 5;
 const MAX_ATTEMPTS = 3;
 const MAX_MESSAGE_BYTES = 24 * 1024 * 1024; // Mailgun limit is 25MB including the body
+const ROTATE_EVERY = 100; // recipients per sender name when rotation is on
 
 export class FatalSendError extends Error {}
 
@@ -29,10 +30,44 @@ export function credentials(account: MailgunAccount): MailgunCredentials {
   return { apiKey: decrypt(account.apiKeyEnc), domain: account.domain, region: account.region };
 }
 
-export function fromHeader(campaign: Pick<Campaign, "fromName" | "fromLocal">, account: MailgunAccount) {
-  const name = (campaign.fromName || account.defaultFromName).replace(/["<>]/g, "");
+const cleanName = (name: string) => name.replace(/["<>\r\n]/g, "").trim();
+
+export function fromHeader(
+  campaign: Pick<Campaign, "fromName" | "fromLocal">,
+  account: MailgunAccount,
+  name = campaign.fromName || account.defaultFromName,
+) {
   const local = campaign.fromLocal || account.defaultFromLocal;
-  return `"${name}" <${local}@${account.domain}>`;
+  return `"${cleanName(name)}" <${local}@${account.domain}>`;
+}
+
+// Names the campaign may send as: the main sender name plus the alternates when rotation is on.
+export function senderNames(campaign: Pick<Campaign, "fromName" | "rotateFromName" | "fromNames">, account: MailgunAccount) {
+  const names = [campaign.fromName || account.defaultFromName];
+  if (campaign.rotateFromName) names.push(...(campaign.fromNames ?? []));
+  return [...new Set(names.map(cleanName).filter(Boolean))];
+}
+
+// Hands out a random sender name, switching to a different one every ROTATE_EVERY recipients.
+class SenderRotation {
+  private current = "";
+  private left = 0;
+
+  constructor(private readonly names: string[]) {}
+
+  get rotating() {
+    return this.names.length > 1;
+  }
+
+  take(count: number) {
+    if (this.left <= 0) {
+      const choices = this.names.filter((n) => n !== this.current);
+      this.current = choices[Math.floor(Math.random() * choices.length)] ?? this.names[0];
+      this.left = ROTATE_EVERY;
+    }
+    this.left -= count;
+    return this.current;
+  }
 }
 
 async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
@@ -156,6 +191,7 @@ type Ctx = {
   creds: MailgunCredentials;
   shared: Attachment[];
   html: string;
+  sender: SenderRotation;
 };
 
 async function sendBatch(ctx: Ctx, recipients: CampaignRecipient[]) {
@@ -178,7 +214,7 @@ async function sendBatch(ctx: Ctx, recipients: CampaignRecipient[]) {
   try {
     const messageId = await withRetry(() =>
       sendMessage(ctx.creds, {
-        from: fromHeader(ctx.campaign, ctx.account),
+        from: fromHeader(ctx.campaign, ctx.account, ctx.sender.take(recipients.length)),
         to: recipients.map((r) => r.email),
         subject: toMailgunTemplate(ctx.campaign.subject, "t_"),
         html: toMailgunTemplate(ctx.html, "h_"),
@@ -198,6 +234,7 @@ async function sendBatch(ctx: Ctx, recipients: CampaignRecipient[]) {
 }
 
 async function sendOne(ctx: Ctx, r: CampaignRecipient) {
+  const from = ctx.sender.take(1);
   const data = recipientData(ctx.campaign.userId, r.email, r.data);
   const attachments = [...ctx.shared];
 
@@ -220,7 +257,7 @@ async function sendOne(ctx: Ctx, r: CampaignRecipient) {
   try {
     const messageId = await withRetry(() =>
       sendMessage(ctx.creds, {
-        from: fromHeader(ctx.campaign, ctx.account),
+        from: fromHeader(ctx.campaign, ctx.account, from),
         to: r.email,
         subject: render(ctx.campaign.subject, data, { html: false }),
         html: render(ctx.html, data, { html: true }),
@@ -290,7 +327,14 @@ export async function runCampaign(campaignId: string, heartbeat: () => Promise<b
     const sharedBytes = shared.reduce((a, f) => a + f.data.size, 0);
     if (sharedBytes > MAX_MESSAGE_BYTES) throw new FatalSendError("Shared attachments exceed Mailgun's 25MB limit.");
 
-    const ctx: Ctx = { campaign, account, creds, shared, html: ensureUnsubscribe(campaign.html) };
+    const ctx: Ctx = {
+      campaign,
+      account,
+      creds,
+      shared,
+      html: ensureUnsubscribe(campaign.html),
+      sender: new SenderRotation(senderNames(campaign, account)),
+    };
     const single = Boolean(campaign.recipientFilePattern);
 
     while (true) {
@@ -313,6 +357,9 @@ export async function runCampaign(campaignId: string, heartbeat: () => Promise<b
             while (next < batch.length) await sendOne(ctx, batch[next++]);
           }),
         );
+      } else if (ctx.sender.rotating) {
+        // One Mailgun call carries one From header, so split the batch at each name change.
+        for (let i = 0; i < batch.length; i += ROTATE_EVERY) await sendBatch(ctx, batch.slice(i, i + ROTATE_EVERY));
       } else {
         await sendBatch(ctx, batch);
       }

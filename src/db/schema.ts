@@ -5,6 +5,7 @@ import {
   longtext,
   int,
   bigint,
+  boolean,
   datetime,
   mysqlEnum,
   index,
@@ -115,6 +116,9 @@ export const campaigns = mysqlTable(
     listId: varchar("list_id", { length: 36 }),
     fromName: varchar("from_name", { length: 120 }).notNull().default(""),
     fromLocal: varchar("from_local", { length: 64 }).notNull().default(""),
+    // When on, the sender name rotates randomly through fromName + fromNames every 100 recipients
+    rotateFromName: boolean("rotate_from_name").notNull().default(false),
+    fromNames: jsonText<string[] | null>("from_names"),
     replyTo: varchar("reply_to", { length: 255 }).notNull().default(""),
     subject: varchar("subject", { length: 500 }).notNull().default(""),
     editorMode: mysqlEnum("editor_mode", ["design", "html"]).notNull().default("design"),
