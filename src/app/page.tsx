@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/auth";
+import { definition, publisher } from "@/lib/marketing";
 import { site, siteUrl } from "@/lib/site";
 import { Logo, Postmark } from "@/components/logo";
+import { JsonLd } from "@/components/json-ld";
 import { ButtonLink } from "@/components/ui";
 
 export const metadata: Metadata = {
@@ -91,11 +93,22 @@ export default async function Home() {
       "@type": "SoftwareApplication",
       name: site.name,
       url,
-      description: site.description,
+      description: definition,
       applicationCategory: "BusinessApplication",
+      applicationSubCategory: "Email marketing",
       operatingSystem: "Web",
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      publisher: { "@type": "Organization", name: publisher.name, url: publisher.url },
+      featureList: [
+        "Sends through your own Mailgun account (US or EU region)",
+        "CSV and Excel list import with merge tags",
+        "Drag-and-drop and HTML email designer",
+        "A different file attachment per recipient",
+        "Mailgun bounce, complaint and unsubscribe sync",
+        "Sender address rotation",
+      ],
     },
+    { "@context": "https://schema.org", "@type": "Organization", name: publisher.name, url: publisher.url },
     {
       "@context": "https://schema.org",
       "@type": "FAQPage",
@@ -104,10 +117,7 @@ export default async function Home() {
   ];
   return (
     <div className="mx-auto flex min-h-screen max-w-6xl flex-col px-4 sm:px-6">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-      />
+      <JsonLd data={jsonLd} />
       <header className="flex items-center justify-between py-6">
         <Logo />
         <nav className="flex gap-2">
@@ -181,9 +191,12 @@ export default async function Home() {
 
       <footer className="mt-auto flex flex-col gap-4 border-t border-rule py-8 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between">
         <p>Postgun sends through your Mailgun account. You keep your domain, your keys and your sending reputation.</p>
-        <nav className="flex shrink-0 gap-5 font-semibold">
+        <nav className="flex flex-wrap gap-x-5 gap-y-2 font-semibold">
           <Link href="#how-it-works" className="hover:text-ink">How it works</Link>
           <Link href="#faq" className="hover:text-ink">FAQ</Link>
+          <Link href="/use-cases/bulk-certificates" className="hover:text-ink">Certificates</Link>
+          <Link href="/docs/mailgun-setup" className="hover:text-ink">Mailgun setup</Link>
+          <Link href="/vs" className="hover:text-ink">Compare</Link>
           <Link href="/login" className="hover:text-ink">Sign in</Link>
           <Link href="/register" className="hover:text-ink">Create account</Link>
         </nav>
