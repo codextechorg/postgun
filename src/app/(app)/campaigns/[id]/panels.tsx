@@ -26,7 +26,7 @@ export function SetupForm({
   const [state, action] = useActionState<FormState, FormData>(saveSetup, undefined);
   const [accountId, setAccountId] = useState(campaign.accountId ?? accounts[0]?.id ?? "");
   const account = accounts.find((a) => a.id === accountId);
-  const [rotate, setRotate] = useState(campaign.rotateFromName);
+  const [rotate, setRotate] = useState(campaign.rotateFromLocal);
 
   return (
     <form action={action} className="space-y-5">
@@ -76,26 +76,30 @@ export function SetupForm({
         <label className="flex items-start gap-3">
           <input
             type="checkbox"
-            name="rotateFromName"
+            name="rotateFromLocal"
             checked={rotate}
             onChange={(e) => setRotate(e.target.checked)}
             className="mt-0.5 h-4 w-4 accent-brand-500"
           />
           <span>
-            <span className="block text-sm font-semibold text-ink">Rotate sender name</span>
+            <span className="block text-sm font-semibold text-ink">Rotate sender address</span>
             <span className="block text-xs text-slate-500">
-              Every 100 recipients get a randomly picked name from the sender name above and the alternates below. The
-              sender address stays the same.
+              Every 100 recipients get a different address @{account?.domain ?? "domain"}. The sender name stays the
+              same. Set a reply-to so replies reach a mailbox you read.
             </span>
           </span>
         </label>
         <div className={cx(!rotate && "hidden")}>
-          <Field label="Alternate sender names" hint="One per line, up to 50">
+          <Field
+            label="Alternate sender addresses (optional)"
+            hint="Only the part before @, one per line, up to 50. Leave empty to use random addresses like k3f9x2qa."
+          >
             <Textarea
-              name="fromNames"
+              name="fromLocals"
               rows={4}
-              defaultValue={(campaign.fromNames ?? []).join("\n")}
-              placeholder={"Acme Team\nAcme Support"}
+              defaultValue={(campaign.fromLocals ?? []).join("\n")}
+              placeholder={"hello\nteam\nupdates"}
+              className="font-mono text-xs"
             />
           </Field>
         </div>

@@ -15,6 +15,20 @@
       "when": 1793399978588,
       "tag": "0001_sender_name_rotation",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1793411548703,
+      "tag": "0002_sender_address_rotation",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1793411555133,
+      "tag": "0003_drop_sender_name_rotation",
+      "breakpoints": true
     }
   ]
 }
