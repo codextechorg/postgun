@@ -30,7 +30,7 @@ export function credentials(account: MailgunAccount): MailgunCredentials {
   return { apiKey: decrypt(account.apiKeyEnc), domain: account.domain, region: account.region };
 }
 
-const cleanName = (name: string) => name.replace(/["<>]/g, "").trim();
+const cleanName = (name: string) => name.replace(/["<>\r\n]/g, "").trim();
 
 export function fromHeader(
   campaign: Pick<Campaign, "fromName" | "fromLocal">,
