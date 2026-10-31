@@ -62,20 +62,6 @@ const setupSchema = z.object({
     .literal("on")
     .optional()
     .transform((v) => v === "on"),
-  fromLocals: z
-    .string()
-    .default("")
-    .transform((v) => [...new Set(v.split("\n").map((l) => l.trim().toLowerCase().replace(/@.*$/, "")).filter(Boolean))])
-    .pipe(
-      z
-        .array(
-          z
-            .string()
-            .max(64, "Sender addresses must be 64 characters or fewer before the @")
-            .regex(/^[a-z0-9._+-]+$/, "Alternate sender addresses: only the part before @"),
-        )
-        .max(50, "Use at most 50 alternate sender addresses"),
-    ),
   replyTo: z.union([z.literal(""), z.email("Reply-to must be an email")]),
   subject: z.string().trim().min(1, "Enter a subject").max(500),
 });
@@ -195,7 +181,6 @@ export async function duplicateCampaign(form: FormData) {
     fromName: campaign.fromName,
     fromLocal: campaign.fromLocal,
     rotateFromLocal: campaign.rotateFromLocal,
-    fromLocals: campaign.fromLocals,
     replyTo: campaign.replyTo,
     subject: campaign.subject,
     editorMode: campaign.editorMode,

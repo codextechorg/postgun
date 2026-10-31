@@ -19,14 +19,14 @@
     {
       "idx": 2,
       "version": "5",
-      "when": 1793411548703,
+      "when": 1793419367285,
       "tag": "0002_sender_address_rotation",
       "breakpoints": true
     },
     {
       "idx": 3,
       "version": "5",
-      "when": 1793411555133,
+      "when": 1793419375414,
       "tag": "0003_drop_sender_name_rotation",
       "breakpoints": true
     }
