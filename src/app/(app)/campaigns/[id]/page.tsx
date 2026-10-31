@@ -226,13 +226,13 @@ async function ReviewTab({ campaign, listName, userEmail }: { campaign: schema.C
 
   const summary: [string, string][] = [
     ["From", account ? `${campaign.fromName} <${campaign.fromLocal}@${account.domain}>` : "—"],
-    ["Sender name rotation", campaign.rotateFromName ? `Every 100 recipients: ${[...new Set([campaign.fromName, ...(campaign.fromNames ?? [])])].join(", ")}` : "Off"],
+    ["Sender address rotation", campaign.rotateFromLocal ? "New random address every 100 recipients" : "Off"],
     ["Reply-to", campaign.replyTo || "Sender address"],
     ["Subject", campaign.subject || "—"],
     ["Recipients", listName ? `${listName}: ${count.toLocaleString()} contacts, ${Number(suppressed).toLocaleString()} suppressed` : "—"],
     ["Shared attachments", String(files.filter((f) => f.kind === "shared").length)],
     ["Per-recipient files", campaign.recipientFilePattern ? `${campaign.recipientFilePattern}${campaign.recipientFileRename ? `, renamed to ${campaign.recipientFileRename}` : ""}` : "Off"],
-    ["Sending mode", campaign.recipientFilePattern ? "One by one (per-recipient files)" : `Mailgun batch, ${campaign.rotateFromName ? 100 : 500} per request`],
+    ["Sending mode", campaign.recipientFilePattern ? "One by one (per-recipient files)" : `Mailgun batch, ${campaign.rotateFromLocal ? 100 : 500} per request`],
   ];
 
   return (

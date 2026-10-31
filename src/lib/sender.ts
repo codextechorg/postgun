@@ -1,4 +1,5 @@
 // Campaign send engine. Runs inside the worker process (and for test sends in the app).
+import { randomInt } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { and, eq, inArray, sql } from "drizzle-orm";
@@ -20,7 +21,7 @@ const SINGLE_CHUNK = 50;
 const SINGLE_CONCURRENCY = 5;
 const MAX_ATTEMPTS = 3;
 const MAX_MESSAGE_BYTES = 24 * 1024 * 1024; // Mailgun limit is 25MB including the body
-const ROTATE_EVERY = 100; // recipients per sender name when rotation is on
+const ROTATE_EVERY = 100; // recipients per sender address when rotation is on
 
 export class FatalSendError extends Error {}
 
@@ -35,34 +36,37 @@ const cleanName = (name: string) => name.replace(/["<>\r\n]/g, "").trim();
 export function fromHeader(
   campaign: Pick<Campaign, "fromName" | "fromLocal">,
   account: MailgunAccount,
-  name = campaign.fromName || account.defaultFromName,
+  local = campaign.fromLocal || account.defaultFromLocal,
 ) {
-  const local = campaign.fromLocal || account.defaultFromLocal;
-  return `"${cleanName(name)}" <${local}@${account.domain}>`;
+  const name = cleanName(campaign.fromName || account.defaultFromName);
+  return `"${name}" <${local}@${account.domain}>`;
 }
 
-// Names the campaign may send as: the main sender name plus the alternates when rotation is on.
-export function senderNames(campaign: Pick<Campaign, "fromName" | "rotateFromName" | "fromNames">, account: MailgunAccount) {
-  const names = [campaign.fromName || account.defaultFromName];
-  if (campaign.rotateFromName) names.push(...(campaign.fromNames ?? []));
-  return [...new Set(names.map(cleanName).filter(Boolean))];
+const LOCAL_CHARS = "abcdefghijklmnopqrstuvwxyz0123456789";
+
+// e.g. "k3f9x2qa": starts with a letter so it reads like a mailbox, not an id.
+function randomLocal() {
+  let local = LOCAL_CHARS[randomInt(26)];
+  for (let i = 1; i < 8; i++) local += LOCAL_CHARS[randomInt(LOCAL_CHARS.length)];
+  return local;
 }
 
-// Hands out a random sender name, switching to a different one every ROTATE_EVERY recipients.
+// Hands out the address (part before @) to send from. With rotation on, every ROTATE_EVERY
+// recipients get a newly generated one; otherwise it is always the campaign's address.
 class SenderRotation {
-  private current = "";
+  readonly rotating: boolean;
+  private current: string;
   private left = 0;
 
-  constructor(private readonly names: string[]) {}
-
-  get rotating() {
-    return this.names.length > 1;
+  constructor(campaign: Pick<Campaign, "fromLocal" | "rotateFromLocal">, account: MailgunAccount) {
+    this.rotating = campaign.rotateFromLocal;
+    this.current = campaign.fromLocal || account.defaultFromLocal;
   }
 
   take(count: number) {
+    if (!this.rotating) return this.current;
     if (this.left <= 0) {
-      const choices = this.names.filter((n) => n !== this.current);
-      this.current = choices[Math.floor(Math.random() * choices.length)] ?? this.names[0];
+      this.current = randomLocal();
       this.left = ROTATE_EVERY;
     }
     this.left -= count;
@@ -333,7 +337,7 @@ export async function runCampaign(campaignId: string, heartbeat: () => Promise<b
       creds,
       shared,
       html: ensureUnsubscribe(campaign.html),
-      sender: new SenderRotation(senderNames(campaign, account)),
+      sender: new SenderRotation(campaign, account),
     };
     const single = Boolean(campaign.recipientFilePattern);
 
@@ -358,7 +362,7 @@ export async function runCampaign(campaignId: string, heartbeat: () => Promise<b
           }),
         );
       } else if (ctx.sender.rotating) {
-        // One Mailgun call carries one From header, so split the batch at each name change.
+        // One Mailgun call carries one From header, so split the batch at each address change.
         for (let i = 0; i < batch.length; i += ROTATE_EVERY) await sendBatch(ctx, batch.slice(i, i + ROTATE_EVERY));
       } else {
         await sendBatch(ctx, batch);
