@@ -1,8 +1,8 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "d1335b01-e8b4-45dd-bb07-88fff33bec91",
-  "prevId": "237c8f46-b4c4-43eb-92c1-daaee800cbd8",
+  "id": "a55d20e4-c50d-45c9-9c5b-a1f5220688be",
+  "prevId": "2d30c3fb-83e0-4364-970a-7f903ff9f0ca",
   "tables": {
     "campaign_files": {
       "name": "campaign_files",
@@ -234,13 +234,6 @@
           "notNull": true,
           "autoincrement": false,
           "default": false
-        },
-        "from_locals": {
-          "name": "from_locals",
-          "type": "longtext",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
         },
         "reply_to": {
           "name": "reply_to",

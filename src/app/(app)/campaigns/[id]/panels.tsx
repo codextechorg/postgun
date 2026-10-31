@@ -1,7 +1,7 @@
 "use client";
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Field, Input, Notice, Select, Tag, Textarea, cx } from "@/components/ui";
+import { Field, Input, Notice, Select, Tag, cx } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import type { Campaign, CampaignFile } from "@/db/schema";
 import { saveAttachmentRules, saveSetup, sendTestEmail, startCampaign, type FormState } from "../actions";
@@ -26,7 +26,6 @@ export function SetupForm({
   const [state, action] = useActionState<FormState, FormData>(saveSetup, undefined);
   const [accountId, setAccountId] = useState(campaign.accountId ?? accounts[0]?.id ?? "");
   const account = accounts.find((a) => a.id === accountId);
-  const [rotate, setRotate] = useState(campaign.rotateFromLocal);
 
   return (
     <form action={action} className="space-y-5">
@@ -72,37 +71,22 @@ export function SetupForm({
           </div>
         </Field>
       </div>
-      <div className="space-y-3 rounded-md border border-rule bg-slate-50 p-4">
+      <div className="rounded-md border border-rule bg-slate-50 p-4">
         <label className="flex items-start gap-3">
           <input
             type="checkbox"
             name="rotateFromLocal"
-            checked={rotate}
-            onChange={(e) => setRotate(e.target.checked)}
+            defaultChecked={campaign.rotateFromLocal}
             className="mt-0.5 h-4 w-4 accent-brand-500"
           />
           <span>
             <span className="block text-sm font-semibold text-ink">Rotate sender address</span>
             <span className="block text-xs text-slate-500">
-              Every 100 recipients get a different address @{account?.domain ?? "domain"}. The sender name stays the
-              same. Set a reply-to so replies reach a mailbox you read.
+              Every 100 recipients get a newly generated random address, like k3f9x2qa@{account?.domain ?? "domain"}.
+              The sender name stays the same. Set a reply-to so replies reach a mailbox you read.
             </span>
           </span>
         </label>
-        <div className={cx(!rotate && "hidden")}>
-          <Field
-            label="Alternate sender addresses (optional)"
-            hint="Only the part before @, one per line, up to 50. Leave empty to use random addresses like k3f9x2qa."
-          >
-            <Textarea
-              name="fromLocals"
-              rows={4}
-              defaultValue={(campaign.fromLocals ?? []).join("\n")}
-              placeholder={"hello\nteam\nupdates"}
-              className="font-mono text-xs"
-            />
-          </Field>
-        </div>
       </div>
       <Field label="Reply-to (optional)" hint="Where replies go, if not the sender address">
         <Input name="replyTo" type="email" defaultValue={campaign.replyTo} placeholder="team@example.com" />

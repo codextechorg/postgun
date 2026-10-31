@@ -226,14 +226,7 @@ async function ReviewTab({ campaign, listName, userEmail }: { campaign: schema.C
 
   const summary: [string, string][] = [
     ["From", account ? `${campaign.fromName} <${campaign.fromLocal}@${account.domain}>` : "—"],
-    [
-      "Sender address rotation",
-      !campaign.rotateFromLocal
-        ? "Off"
-        : campaign.fromLocals?.length
-          ? `Every 100 recipients: ${[...new Set([campaign.fromLocal, ...campaign.fromLocals])].join(", ")}`
-          : "Every 100 recipients, random addresses",
-    ],
+    ["Sender address rotation", campaign.rotateFromLocal ? "New random address every 100 recipients" : "Off"],
     ["Reply-to", campaign.replyTo || "Sender address"],
     ["Subject", campaign.subject || "—"],
     ["Recipients", listName ? `${listName}: ${count.toLocaleString()} contacts, ${Number(suppressed).toLocaleString()} suppressed` : "—"],

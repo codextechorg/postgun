@@ -51,31 +51,22 @@ function randomLocal() {
   return local;
 }
 
-// Hands out the address (part before @) to send from, switching every ROTATE_EVERY recipients.
-// With rotation on, it picks a different address from the campaign's pool, or generates a random one
-// when the pool only holds the main address.
+// Hands out the address (part before @) to send from. With rotation on, every ROTATE_EVERY
+// recipients get a newly generated one; otherwise it is always the campaign's address.
 class SenderRotation {
-  private readonly pool: string[];
-  private readonly generate: boolean;
-  private current = "";
+  readonly rotating: boolean;
+  private current: string;
   private left = 0;
 
-  constructor(campaign: Pick<Campaign, "fromLocal" | "rotateFromLocal" | "fromLocals">, account: MailgunAccount) {
-    const main = campaign.fromLocal || account.defaultFromLocal;
-    const extra = campaign.rotateFromLocal ? (campaign.fromLocals ?? []) : [];
-    this.pool = [...new Set([main, ...extra])];
-    this.generate = campaign.rotateFromLocal && this.pool.length === 1;
-  }
-
-  get rotating() {
-    return this.generate || this.pool.length > 1;
+  constructor(campaign: Pick<Campaign, "fromLocal" | "rotateFromLocal">, account: MailgunAccount) {
+    this.rotating = campaign.rotateFromLocal;
+    this.current = campaign.fromLocal || account.defaultFromLocal;
   }
 
   take(count: number) {
+    if (!this.rotating) return this.current;
     if (this.left <= 0) {
-      const choices = this.pool.filter((l) => l !== this.current);
-      if (this.generate) this.current = randomLocal();
-      else this.current = choices.length ? choices[randomInt(choices.length)] : this.pool[0];
+      this.current = randomLocal();
       this.left = ROTATE_EVERY;
     }
     this.left -= count;
