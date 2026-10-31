@@ -9,5 +9,5 @@ export const site = {
   name: "Postgun",
   title: "Postgun: Mass Email Campaigns via Your Own Mailgun",
   description:
-    "Import CSV or Excel lists, design emails without code, attach a file to every recipient and send thousands of campaigns through your own Mailgun account.",
+    "Send mass email through your own Mailgun: import CSV or Excel, design without code, attach a file per recipient and rotate senders to keep spam rates low.",
 };
