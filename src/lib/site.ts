@@ -11,3 +11,11 @@ export const site = {
   description:
     "Send mass email through your own Mailgun: import CSV or Excel, design without code, attach a file per recipient and rotate senders to keep spam rates low.",
 };
+
+// Pages that set their own openGraph lose the inherited opengraph-image, so they pass this explicitly.
+export const ogImage = {
+  url: "/opengraph-image",
+  width: 1200,
+  height: 630,
+  alt: "Postgun: thousands of emails, each one addressed by name, sent through your own Mailgun",
+};
