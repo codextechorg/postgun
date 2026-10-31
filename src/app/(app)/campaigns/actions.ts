@@ -58,18 +58,23 @@ const setupSchema = z.object({
     .trim()
     .toLowerCase()
     .regex(/^[a-z0-9._+-]+$/, "Sender address: only the part before @"),
-  rotateFromName: z
+  rotateFromLocal: z
     .literal("on")
     .optional()
     .transform((v) => v === "on"),
-  fromNames: z
+  fromLocals: z
     .string()
     .default("")
-    .transform((v) => [...new Set(v.split("\n").map((n) => n.trim()).filter(Boolean))])
+    .transform((v) => [...new Set(v.split("\n").map((l) => l.trim().toLowerCase().replace(/@.*$/, "")).filter(Boolean))])
     .pipe(
       z
-        .array(z.string().max(120, "Sender names must be 120 characters or fewer"))
-        .max(50, "Use at most 50 alternate sender names"),
+        .array(
+          z
+            .string()
+            .max(64, "Sender addresses must be 64 characters or fewer before the @")
+            .regex(/^[a-z0-9._+-]+$/, "Alternate sender addresses: only the part before @"),
+        )
+        .max(50, "Use at most 50 alternate sender addresses"),
     ),
   replyTo: z.union([z.literal(""), z.email("Reply-to must be an email")]),
   subject: z.string().trim().min(1, "Enter a subject").max(500),
@@ -79,9 +84,6 @@ export async function saveSetup(_: FormState, form: FormData): Promise<FormState
   const parsed = setupSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const { id, ...values } = parsed.data;
-  if (values.rotateFromName && !values.fromNames.some((n) => n !== values.fromName)) {
-    return { error: "Add at least one alternate sender name to rotate through" };
-  }
   const { user, campaign } = await load(id);
   if (campaign.status !== "draft") return { error: "Only drafts can be edited" };
 
@@ -192,8 +194,8 @@ export async function duplicateCampaign(form: FormData) {
     listId: campaign.listId,
     fromName: campaign.fromName,
     fromLocal: campaign.fromLocal,
-    rotateFromName: campaign.rotateFromName,
-    fromNames: campaign.fromNames,
+    rotateFromLocal: campaign.rotateFromLocal,
+    fromLocals: campaign.fromLocals,
     replyTo: campaign.replyTo,
     subject: campaign.subject,
     editorMode: campaign.editorMode,
