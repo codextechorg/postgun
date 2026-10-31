@@ -1,0 +1,1 @@
+ALTER TABLE `campaigns` ADD `rotate_from_local` boolean DEFAULT false NOT NULL;
