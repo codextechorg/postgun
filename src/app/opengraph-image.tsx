@@ -15,15 +15,26 @@ export default function OpengraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 80,
-          background: "#f2f4f3",
-          color: "#15223b",
+          position: "relative",
+          background: "#edf1f8",
+          color: "#0f1a33",
         }}
       >
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 16,
+            backgroundImage: "repeating-linear-gradient(-45deg, #e2374a 0 18px, #edf1f8 18px 28px, #2440d8 28px 46px, #edf1f8 46px 56px)",
+          }}
+        />
         <div style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 44, fontWeight: 800 }}>
           <svg width="70" height="44" viewBox="0 0 48 30">
-            <circle cx="15" cy="15" r="12.5" fill="none" stroke="#2a43c4" strokeWidth="2.4" />
-            <circle cx="15" cy="15" r="5" fill="#2a43c4" />
-            <g fill="none" stroke="#2a43c4" strokeWidth="2" strokeLinecap="round">
+            <circle cx="15" cy="15" r="12.5" fill="none" stroke="#2440d8" strokeWidth="2.4" />
+            <circle cx="15" cy="15" r="5" fill="#2440d8" />
+            <g fill="none" stroke="#2440d8" strokeWidth="2" strokeLinecap="round">
               <path d="M27 9.5c3 0 3-2 6-2s3 2 6 2 3-2 6-2" />
               <path d="M28 15c3 0 3-2 6-2s3 2 6 2 3-2 6-2" />
               <path d="M27 20.5c3 0 3-2 6-2s3 2 6 2 3-2 6-2" />
@@ -35,7 +46,7 @@ export default function OpengraphImage() {
           <div style={{ fontSize: 84, fontWeight: 900, lineHeight: 1, letterSpacing: -2, maxWidth: 960 }}>
             Thousands of emails. Each one addressed by name.
           </div>
-          <div style={{ fontSize: 32, color: "#475569" }}>Mass email campaigns through your own Mailgun account.</div>
+          <div style={{ fontSize: 32, color: "#56627c" }}>Mass email campaigns through your own Mailgun account.</div>
         </div>
       </div>
     ),
