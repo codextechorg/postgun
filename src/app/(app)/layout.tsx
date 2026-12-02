@@ -6,6 +6,8 @@ import { Logo } from "@/components/logo";
 import { MadeBy } from "@/components/made-by";
 import { logout } from "../(auth)/actions";
 import { Nav } from "./nav";
+import { PasswordForm } from "./account/forms";
+import { Card } from "@/components/ui";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
@@ -43,7 +45,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
             {initials}
           </span>
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold">{user.name}</p>
+            <Link href="/account" className="block truncate text-sm font-semibold hover:underline">{user.name}</Link>
             <p className="truncate text-xs text-white/60">{user.email}</p>
             <form action={logout}>
               <button className="mt-1 text-xs font-semibold text-white/60 hover:text-white">Sign out</button>
@@ -60,7 +62,16 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
               <Link href="/billing" className="font-semibold underline">See plans</Link>
             </div>
           )}
-          {children}
+          {user.mustChangePassword ? (
+            // An admin issued a temporary password: nothing else is available until it's replaced.
+            <Card className="max-w-xl p-6">
+              <h1 className="font-wide text-2xl font-extrabold">Choose a new password</h1>
+              <p className="mt-2 mb-6 text-sm text-muted">You signed in with a temporary password. Set your own to continue.</p>
+              <PasswordForm temporary />
+            </Card>
+          ) : (
+            children
+          )}
         </div>
       </main>
     </div>
