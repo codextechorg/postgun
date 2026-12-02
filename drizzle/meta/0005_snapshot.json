@@ -1,7 +1,7 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "b23cda62-3ea2-4654-9aeb-392bd12f960d",
+  "id": "71d47f3a-2305-4002-b695-e53477993f7e",
   "prevId": "7d36fb7b-e913-4ee5-bf7a-ea49d734ffde",
   "tables": {
     "admin_actions": {
@@ -77,7 +77,7 @@
       "columns": {
         "attempt_key": {
           "name": "attempt_key",
-          "type": "varchar(320)",
+          "type": "varchar(64)",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false

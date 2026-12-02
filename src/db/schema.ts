@@ -55,12 +55,12 @@ export const users = mysqlTable("users", {
   createdAt: createdAt(),
 });
 
-// Failed sign-in (and sign-up) attempts per key, e.g. "login:email:a@b.co" or "login:ip:1.2.3.4".
-// One row per key and fixed window; old rows are pruned opportunistically.
+// Sign-in, sign-up and re-auth attempts per key and fixed window. The key is the sha256 of
+// e.g. "login:email:a@b.co", so client input never overflows the column. Old rows are pruned.
 export const authAttempts = mysqlTable(
   "auth_attempts",
   {
-    key: varchar("attempt_key", { length: 320 }).notNull(),
+    key: varchar("attempt_key", { length: 64 }).notNull(),
     windowStart: datetime("window_start").notNull(),
     count: int("count").notNull().default(0),
   },

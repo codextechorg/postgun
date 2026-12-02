@@ -32,7 +32,8 @@ export function passwordProblem(password: string, email?: string): string | null
 export const hashPassword = (password: string) => bcrypt.hash(password, BCRYPT_COST);
 
 // Compared against when the email doesn't exist, so a wrong email takes as long as a wrong password.
-const DUMMY_HASH = bcrypt.hashSync("postgun-timing-equaliser", BCRYPT_COST);
+// Precomputed (cost 12) so module load doesn't block on hashing.
+const DUMMY_HASH = "$2b$12$VK9WIVuo2LzYlOOqAHrE9.U6brf6GI3QuhQvoDb2gsJ.M54OZiqLm";
 
 export async function verifyPassword(password: string, hash: string | null | undefined) {
   const ok = await bcrypt.compare(password, hash ?? DUMMY_HASH);

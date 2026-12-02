@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { headers } from "next/headers";
 import { and, eq, gte, lt, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
@@ -9,43 +10,55 @@ const WINDOW_MS = 15 * 60 * 1000;
 
 const windowStart = (offset = 0) => new Date((Math.floor(Date.now() / WINDOW_MS) - offset) * WINDOW_MS);
 
-/** Best-effort client IP. Spoofable headers only feed secondary limits; email keys carry the weight. */
-export async function clientIp() {
-  const h = await headers();
-  const xff = h.get("x-forwarded-for")?.split(",").map((s) => s.trim()).filter(Boolean);
-  return h.get("x-real-ip") ?? xff?.at(-1) ?? "unknown";
+// Keys can contain client input (email, IP), so store a fixed-length hash.
+const hashKey = (key: string) => createHash("sha256").update(key).digest("hex");
+
+/**
+ * Client IP from the header the reverse proxy sets and overwrites (Traefik/nginx: X-Real-IP;
+ * behind Cloudflare set CLIENT_IP_HEADER=cf-connecting-ip). Null when absent, so callers skip
+ * IP-only limits instead of putting every visitor in one shared bucket.
+ */
+export async function clientIp(): Promise<string | null> {
+  const value = (await headers()).get(process.env.CLIENT_IP_HEADER || "x-real-ip")?.trim();
+  return value ? value.slice(0, 45) : null;
 }
 
 async function count(key: string) {
   const [row] = await db
     .select({ n: sql<number>`COALESCE(SUM(${schema.authAttempts.count}), 0)` })
     .from(schema.authAttempts)
-    .where(and(eq(schema.authAttempts.key, key), gte(schema.authAttempts.windowStart, windowStart(1))));
+    .where(and(eq(schema.authAttempts.key, hashKey(key)), gte(schema.authAttempts.windowStart, windowStart(1))));
   return Number(row?.n ?? 0);
 }
 
-/** True when any key has reached its limit. */
-export async function isThrottled(limits: [key: string, max: number][]) {
-  for (const [key, max] of limits) if ((await count(key)) >= max) return true;
-  return false;
+async function bump(key: string, by: number) {
+  await db
+    .insert(schema.authAttempts)
+    .values({ key: hashKey(key), windowStart: windowStart(), count: Math.max(by, 0) })
+    .onDuplicateKeyUpdate({ set: { count: sql`GREATEST(${schema.authAttempts.count} + ${by}, 0)` } });
 }
 
-export async function recordFailure(...keys: string[]) {
-  const start = windowStart();
-  for (const key of keys) {
-    await db
-      .insert(schema.authAttempts)
-      .values({ key, windowStart: start, count: 1 })
-      .onDuplicateKeyUpdate({ set: { count: sql`${schema.authAttempts.count} + 1` } });
-  }
+/**
+ * Counts an attempt against every key first, then checks the limits. Recording before checking
+ * means parallel requests can't all slip under the limit. Returns true when any limit is exceeded.
+ */
+export async function hit(limits: [key: string, max: number][]): Promise<boolean> {
+  for (const [key] of limits) await bump(key, 1);
   // Prune now and then instead of running a cron.
   if (Math.random() < 0.02) {
     await db.delete(schema.authAttempts).where(lt(schema.authAttempts.windowStart, new Date(Date.now() - 24 * 3600 * 1000))).catch(() => {});
   }
+  for (const [key, max] of limits) if ((await count(key)) > max) return true;
+  return false;
 }
 
-export async function clearFailures(...keys: string[]) {
-  for (const key of keys) await db.delete(schema.authAttempts).where(eq(schema.authAttempts.key, key));
+/** Takes back one attempt (e.g. a successful sign-in shouldn't count against the email). */
+export async function forgive(...keys: string[]) {
+  for (const key of keys) await bump(key, -1);
+}
+
+export async function clear(...keys: string[]) {
+  for (const key of keys) await db.delete(schema.authAttempts).where(eq(schema.authAttempts.key, hashKey(key)));
 }
 
 export const THROTTLED = "Too many attempts. Wait 15 minutes and try again.";
