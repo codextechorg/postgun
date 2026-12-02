@@ -63,9 +63,10 @@ async function handle(type: string, r: any) {
     case "PAYMENT.CAPTURE.REVERSED":
     case "PAYMENT.CAPTURE.REFUNDED": {
       const up = (r.links as { rel: string; href: string }[] | undefined)?.find((l) => l.rel === "up")?.href;
-      // REFUNDED carries the refund (capture is in the "up" link); REVERSED carries the capture itself.
-      const captureId = type === "PAYMENT.CAPTURE.REVERSED" ? (r.id as string | undefined) : up?.split("/captures/")[1];
+      // Prefer the capture id from the "up" link (refunds); a reversal may carry the capture itself.
+      const captureId = up?.split("/captures/")[1] ?? (type === "PAYMENT.CAPTURE.REVERSED" ? (r.id as string | undefined) : undefined);
       if (captureId) await recordLifetimeRefund(captureId);
+      else console.warn(`PayPal ${type}: no capture id found in event`);
       break;
     }
   }
