@@ -34,7 +34,7 @@ export default async function AdminUsers({ searchParams }: PageProps<"/admin/use
             {rows.map((u) => {
               const limit = monthlyLimit(u);
               return (
-                <tr key={u.id} className="hover:bg-sunken">
+                <tr key={u.id} className="transition-colors hover:bg-sunken">
                   <td className="px-4 py-3">
                     <Link href={`/admin/users/${u.id}`} className="block font-semibold text-ink hover:text-brand-600">
                       {u.name} {u.role === "admin" && <span className="text-xs text-brand-600">admin</span>}
