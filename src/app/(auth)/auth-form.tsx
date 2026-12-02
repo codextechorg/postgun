@@ -26,9 +26,14 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         <Field label="Email">
           <Input name="email" type="email" autoComplete="email" required />
         </Field>
-        <Field label="Password" hint={isLogin ? undefined : "At least 8 characters"}>
-          <Input name="password" type="password" autoComplete={isLogin ? "current-password" : "new-password"} required minLength={isLogin ? undefined : 8} />
+        <Field label="Password" hint={isLogin ? undefined : "At least 10 characters"}>
+          <Input name="password" type="password" autoComplete={isLogin ? "current-password" : "new-password"} required minLength={isLogin ? undefined : 10} />
         </Field>
+        {!isLogin && (
+          <Field label="Confirm password">
+            <Input name="confirm" type="password" autoComplete="new-password" required minLength={10} />
+          </Field>
+        )}
         <SubmitButton className="w-full" pendingText={isLogin ? "Signing in…" : "Creating account…"}>
           {isLogin ? "Sign in" : "Create account"}
         </SubmitButton>

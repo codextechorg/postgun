@@ -7,8 +7,8 @@ import { readSession } from "./session";
 
 // Data Access Layer: every protected page and route goes through here.
 export const getUser = cache(async () => {
-  const userId = await readSession();
-  if (!userId) return null;
+  const session = await readSession();
+  if (!session) return null;
   const [user] = await db
     .select({
       id: schema.users.id,
@@ -20,11 +20,13 @@ export const getUser = cache(async () => {
       planExpiresAt: schema.users.planExpiresAt,
       customMonthlyLimit: schema.users.customMonthlyLimit,
       suspendedAt: schema.users.suspendedAt,
+      sessionVersion: schema.users.sessionVersion,
     })
     .from(schema.users)
-    .where(eq(schema.users.id, userId));
-  // A suspended account is treated as signed out everywhere.
-  if (!user || user.suspendedAt) return null;
+    .where(eq(schema.users.id, session.userId));
+  // A suspended account, or a session revoked by a password change or "sign out everywhere",
+  // is treated as signed out.
+  if (!user || user.suspendedAt || user.sessionVersion !== session.version) return null;
   // Sessions last 30 days, so track activity separately from logins (at most once an hour).
   await db
     .update(schema.users)
