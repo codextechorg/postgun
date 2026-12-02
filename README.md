@@ -68,6 +68,7 @@ After changing `src/db/schema.ts`, run `npm run db:generate` and commit the new 
 | `WORKER_CONCURRENCY` | Campaigns sent in parallel per worker (default 3) |
 | `MAILGUN_API_BASE` | Testing only: send all Mailgun calls to a mock server |
 | `SOURCE_URL` | Link to the source code shown in the footer. Point it at your fork if you modify Postgun |
+| `CLIENT_IP_HEADER` | Header your reverse proxy sets to the real client IP, used for sign-in rate limits. Default `x-real-ip` (Traefik, nginx); use `cf-connecting-ip` behind Cloudflare |
 | `PAYPAL_*`, `LIFETIME_DEAL_*` | Optional hosted billing, see below. Leave unset when self-hosting |
 
 ## Self-hosting

@@ -7,20 +7,17 @@ import { db, schema } from "@/db";
 import { requireUser } from "@/lib/auth";
 import { createSession, destroySession } from "@/lib/session";
 import { hashPassword, passwordProblem, verifyPassword } from "@/lib/passwords";
-import { THROTTLED, clearFailures, isThrottled, recordFailure } from "@/lib/throttle";
+import { THROTTLED, clear, hit } from "@/lib/throttle";
 
 export type FormState = { error?: string; ok?: string } | undefined;
 
 /** Checks the current password for sensitive changes, throttled per user. */
 async function confirmCurrentPassword(userId: string, password: string): Promise<string | null> {
   const key = `reauth:user:${userId}`;
-  if (await isThrottled([[key, 5]])) return THROTTLED;
+  if (await hit([[key, 5]])) return THROTTLED;
   const [row] = await db.select({ hash: schema.users.passwordHash }).from(schema.users).where(eq(schema.users.id, userId));
-  if (!(await verifyPassword(password.slice(0, 200), row?.hash))) {
-    await recordFailure(key);
-    return "Your current password is incorrect";
-  }
-  await clearFailures(key);
+  if (!(await verifyPassword(password.slice(0, 200), row?.hash))) return "Your current password is incorrect";
+  await clear(key);
   return null;
 }
 
