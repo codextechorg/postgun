@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { billingEnabled } from "@/lib/plans";
-import { sourceUrl } from "@/lib/site";
+import { appVersion, sourceUrl } from "@/lib/site";
 
 // Footer row shared by the public pages. The source link satisfies AGPL §13 for hosted copies.
 export function LegalLinks() {
@@ -12,6 +12,7 @@ export function LegalLinks() {
       <Link href="/refunds" className="hover:text-white">Refunds</Link>
       <Link href="/changelog" className="hover:text-white">Changelog</Link>
       <a href={sourceUrl()} className="hover:text-white">Source code (AGPL-3.0)</a>
+      <Link href="/changelog" className="font-mono font-normal hover:text-white sm:ml-auto" title="What's new">{`v${appVersion}`}</Link>
     </nav>
   );
 }
