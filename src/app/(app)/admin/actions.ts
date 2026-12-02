@@ -1,11 +1,12 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@/db";
 import { requireAdmin } from "@/lib/auth";
+import { hashPassword, temporaryPassword } from "@/lib/passwords";
 
-export type FormState = { error?: string; ok?: string } | undefined;
+export type FormState = { error?: string; ok?: string; secret?: string } | undefined;
 
 async function audit(adminId: string, targetUserId: string, action: string, detail: unknown) {
   await db.insert(schema.adminActions).values({ adminId, targetUserId, action, detail: JSON.stringify(detail) });
@@ -55,7 +56,11 @@ export async function suspendUser(_: FormState, form: FormData): Promise<FormSta
   if (!target) return { error: "User not found" };
   if (target.role === "admin") return { error: "Revoke admin first (npm run admin:revoke)" };
 
-  await db.update(schema.users).set({ suspendedAt: new Date(), suspendedReason: reason || null }).where(eq(schema.users.id, userId));
+  // Bumping sessionVersion also revokes their sessions, so unsuspending later doesn't revive them.
+  await db
+    .update(schema.users)
+    .set({ suspendedAt: new Date(), suspendedReason: reason || null, sessionVersion: sql`${schema.users.sessionVersion} + 1` })
+    .where(eq(schema.users.id, userId));
   // Stop anything of theirs that is queued or sending. The worker also refuses suspended users.
   await db
     .update(schema.campaigns)
@@ -73,4 +78,26 @@ export async function unsuspendUser(_: FormState, form: FormData): Promise<FormS
   await audit(admin.id, userId, "unsuspend", {});
   revalidatePath(`/admin/users/${userId}`);
   return { ok: "User reinstated. Their paused campaigns stay paused until they resume them." };
+}
+
+// Issues a temporary password (shown to the admin once) for a user who is locked out.
+// Their sessions are revoked and they must choose a new password after signing in.
+export async function resetPassword(_: FormState, form: FormData): Promise<FormState> {
+  const admin = await requireAdmin();
+  const userId = String(form.get("userId") ?? "");
+  if (userId === admin.id) return { error: "Change your own password on the Account page" };
+  const [target] = await db.select({ id: schema.users.id, role: schema.users.role }).from(schema.users).where(eq(schema.users.id, userId));
+  if (!target) return { error: "User not found" };
+  // An admin account is a bigger prize; reset those from the server instead.
+  if (target.role === "admin") return { error: "Admins can't reset another admin's password here" };
+
+  const temp = temporaryPassword();
+  await db
+    .update(schema.users)
+    .set({ passwordHash: await hashPassword(temp), mustChangePassword: true, sessionVersion: sql`${schema.users.sessionVersion} + 1` })
+    .where(eq(schema.users.id, userId));
+  // Never store the temporary password itself, not even in the audit log.
+  await audit(admin.id, userId, "reset_password", {});
+  revalidatePath(`/admin/users/${userId}`);
+  return { ok: "Temporary password created. Share it privately; it is shown only once.", secret: temp };
 }
