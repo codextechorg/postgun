@@ -1,0 +1,44 @@
+name: Bug report
+description: Something in Postgun doesn't work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Security issues go through the Security tab ("Report a vulnerability"), not here.
+        Never paste Mailgun API keys, recipient lists or real email addresses.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where are you running Postgun?
+      options:
+        - Hosted (postgun.codextech.org)
+        - Self-hosted (Docker / Coolify)
+        - Local development
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: Shown on /changelog, or `git rev-parse --short HEAD`
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Create a campaign with ...
+        2. Click ...
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: App or worker output, or the campaign's error message. Remove anything private first.
+      render: text
