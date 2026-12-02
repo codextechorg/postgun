@@ -25,7 +25,8 @@ const registerSchema = z
 export async function register(_: AuthState, form: FormData): Promise<AuthState> {
   // Every attempt counts, successful or not: this limits mass sign-ups from one address.
   const ip = await clientIp();
-  if (ip && (await hit([[`register:ip:${ip}`, 20]]))) return { error: THROTTLED };
+  // Without a client IP, all such sign-ups share one generous bucket rather than going unlimited.
+  if (await hit([ip ? [`register:ip:${ip}`, 20] : ["register:ip:unknown", 200]])) return { error: THROTTLED };
 
   const parsed = registerSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
@@ -45,12 +46,13 @@ export async function login(_: AuthState, form: FormData): Promise<AuthState> {
   const email = String(form.get("email") ?? "").toLowerCase().trim().slice(0, 255);
   const password = String(form.get("password") ?? "").slice(0, 200);
   const ip = await clientIp();
-  // Strict per email+IP; looser per email (skipped on a device that signed in to this email before,
-  // so a stranger can't lock the owner out) and per IP. IP limits are skipped when the IP is unknown.
+  // Strict per email+IP; looser per email (much looser on a device that signed in to this email
+  // before, so a stranger can't lock the owner out) and per IP. IP limits are skipped when the IP is unknown.
   const pairKey = ip ? `login:pair:${email}:${ip}` : null;
   const limits: [string, number][] = [];
   if (pairKey) limits.push([pairKey, 5]);
-  if (!(await isKnownDevice(email))) limits.push([`login:email:${email}`, 30]);
+  // A device that signed in to this email before gets a higher (not unlimited) per-email limit.
+  limits.push([`login:email:${email}`, (await isKnownDevice(email)) ? 100 : 30]);
   if (ip) limits.push([`login:ip:${ip}`, 50]);
   if (await hit(limits)) return { error: THROTTLED };
 

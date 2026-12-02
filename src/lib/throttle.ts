@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import { isIP } from "node:net";
 import { headers } from "next/headers";
 import { and, eq, gte, lt, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
@@ -19,8 +20,9 @@ const hashKey = (key: string) => createHash("sha256").update(key).digest("hex");
  * IP-only limits instead of putting every visitor in one shared bucket.
  */
 export async function clientIp(): Promise<string | null> {
-  const value = (await headers()).get(process.env.CLIENT_IP_HEADER || "x-real-ip")?.trim();
-  return value ? value.slice(0, 45) : null;
+  // The proxy must overwrite this header; anything that isn't a well-formed IP is ignored.
+  const value = (await headers()).get(process.env.CLIENT_IP_HEADER || "x-real-ip")?.trim() ?? "";
+  return isIP(value) ? value : null;
 }
 
 async function count(key: string) {

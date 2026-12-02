@@ -43,7 +43,7 @@ export async function destroySession() {
 }
 
 // "Known device" cookie, set after a successful sign-in. Sign-ins from a device that has signed in
-// to this email before skip the per-email limit, so a stranger hammering an address can't lock its
+// to this email before get a much higher per-email limit, so a stranger hammering an address can't lock its
 // owner out (OWASP "device cookies"). It holds a hash of the email, never the email itself.
 const DEVICE_COOKIE = "pg_device";
 const DEVICE_MAX_AGE = 60 * 60 * 24 * 365;
