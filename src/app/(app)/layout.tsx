@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { billingEnabled, effectivePlan } from "@/lib/plans";
 import { Logo } from "@/components/logo";
+import { MadeBy } from "@/components/made-by";
 import { logout } from "../(auth)/actions";
 import { Nav } from "./nav";
 
@@ -49,6 +50,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
             </form>
           </div>
         </div>
+        <MadeBy onNight className="hidden md:-mt-7 md:block md:px-2" />
       </aside>
       <main id="main" className="min-w-0 flex-1 px-4 py-8 md:px-12 md:py-12">
         <div className="mx-auto max-w-6xl">
