@@ -13,10 +13,11 @@ export function Postmark({ className = "", size = 28 }: { className?: string; si
   );
 }
 
-export function Logo({ className = "" }: { className?: string }) {
+// `onNight` is for the dark sidebar, where the wordmark is white and the mark a lighter cobalt.
+export function Logo({ className = "", onNight = false }: { className?: string; onNight?: boolean }) {
   return (
-    <span className={`inline-flex items-center gap-2 text-xl font-extrabold tracking-tight text-ink ${className}`}>
-      <Postmark className="text-brand-500" size={22} />
+    <span className={`font-wide inline-flex items-center gap-2 text-xl font-extrabold ${onNight ? "text-white" : "text-ink"} ${className}`}>
+      <Postmark className={onNight ? "text-[#8fa3ff]" : "text-brand-500"} size={22} />
       Postgun
     </span>
   );

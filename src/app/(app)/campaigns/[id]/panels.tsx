@@ -1,7 +1,7 @@
 "use client";
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Field, Input, Notice, Select, Tag, cx } from "@/components/ui";
+import { Field, Input, Notice, Select, Stat, Tag, cx } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import type { Campaign, CampaignFile } from "@/db/schema";
 import { saveAttachmentRules, saveSetup, sendTestEmail, startCampaign, type FormState } from "../actions";
@@ -65,13 +65,13 @@ export function SetupForm({
         <Field label="Sender address">
           <div className="flex">
             <Input name="fromLocal" defaultValue={campaign.fromLocal || account?.defaultFromLocal} required className="rounded-r-none" />
-            <span className="flex shrink-0 items-center rounded-r-md border border-l-0 border-rule bg-slate-50 px-3 text-sm text-slate-600">
+            <span className="flex shrink-0 items-center rounded-r-lg border border-l-0 border-rule bg-sunken px-3 text-sm text-muted">
               @{account?.domain ?? "domain"}
             </span>
           </div>
         </Field>
       </div>
-      <div className="rounded-md border border-rule bg-slate-50 p-4">
+      <div className="rounded-xl border border-rule bg-sunken p-4">
         <label className="flex items-start gap-3">
           <input
             type="checkbox"
@@ -81,7 +81,7 @@ export function SetupForm({
           />
           <span>
             <span className="block text-sm font-semibold text-ink">Rotate sender address</span>
-            <span className="block text-xs text-slate-500">
+            <span className="block text-xs text-muted">
               Helps keep your spam rate down on large campaigns by spreading them across many sender addresses. Every
               100 recipients get a newly generated address, like k3f9x2qa@{account?.domain ?? "domain"}, while the
               sender name stays the same. Set a reply-to so replies reach a mailbox you read.
@@ -140,12 +140,12 @@ function FileDrop({ campaignId, kind, label, accept }: { campaignId: string; kin
           if (!busy) upload(e.dataTransfer.files);
         }}
         className={cx(
-          "flex cursor-pointer flex-col items-center rounded-lg border-2 border-dashed px-4 py-7 text-center text-sm transition-colors focus-within:border-brand-500",
-          over ? "border-brand-500 bg-brand-50" : "border-slate-300 bg-slate-50 hover:border-brand-500",
+          "flex cursor-pointer flex-col items-center rounded-xl border-2 border-dashed px-4 py-7 text-center text-sm transition-colors focus-within:border-brand-500",
+          over ? "border-brand-500 bg-brand-50" : "border-rule-strong bg-sunken hover:border-brand-500",
         )}
       >
         <span className="font-semibold text-ink">{busy ? "Uploading…" : label}</span>
-        <span className="mt-1 text-xs text-slate-500">Drop files here or click to browse</span>
+        <span className="mt-1 text-xs text-muted">Drop files here or click to browse</span>
         <input type="file" multiple accept={accept} className="sr-only" disabled={busy} onChange={(e) => upload(e.target.files)} />
       </label>
       {error && <Notice>{error}</Notice>}
@@ -182,18 +182,18 @@ export function AttachmentsPanel({
     <div className="space-y-10">
       <section className="space-y-4">
         <div>
-          <h3 className="text-lg font-bold tracking-tight">Same file for everyone</h3>
-          <p className="text-sm text-slate-500">A brochure, PDF or invite attached to every email. Keep the total under 20MB.</p>
+          <h3 className="font-wide text-lg font-bold">Same file for everyone</h3>
+          <p className="text-sm text-muted">A brochure, PDF or invite attached to every email. Keep the total under 20MB.</p>
         </div>
         {shared.length > 0 && (
-          <ul className="divide-y divide-slate-100 rounded-md border border-rule bg-white">
+          <ul className="divide-y divide-rule overflow-hidden rounded-lg border border-rule bg-surface">
             {shared.map((f) => (
               <li key={f.id} className="flex items-center justify-between px-4 py-2 text-sm">
                 <span className="min-w-0 truncate">
-                  {f.filename} <span className="text-slate-400 tabular-nums">({(f.size / 1024).toFixed(0)} KB)</span>
+                  {f.filename} <span className="text-faint tabular-nums">({(f.size / 1024).toFixed(0)} KB)</span>
                 </span>
                 <button
-                  className="shrink-0 text-xs font-semibold text-slate-500 hover:text-stamp-700"
+                  className="shrink-0 text-xs font-semibold text-muted hover:text-stamp-700"
                   onClick={async () => {
                     await removeFiles(campaign.id, `fileId=${f.id}`);
                     router.refresh();
@@ -210,8 +210,8 @@ export function AttachmentsPanel({
 
       <section className="space-y-4 border-t border-rule pt-8">
         <div>
-          <h3 className="text-lg font-bold tracking-tight">A different file for each recipient</h3>
-          <p className="text-sm text-slate-500">
+          <h3 className="font-wide text-lg font-bold">A different file for each recipient</h3>
+          <p className="text-sm text-muted">
             For certificates and tickets. Upload all files (or one ZIP), then tell us how to find each person&apos;s file using
             their list columns. Emails are sent one by one in this mode.
           </p>
@@ -228,7 +228,7 @@ export function AttachmentsPanel({
               <Input name="rename" defaultValue={campaign.recipientFileRename} placeholder="{{name}}.jpg" />
             </Field>
           </div>
-          <p className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+          <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
             Available tags:
             {tags.map((t) => (
               <Tag key={t}>{`{{${t}}}`}</Tag>
@@ -240,11 +240,11 @@ export function AttachmentsPanel({
         <div className="flex items-center justify-between text-sm">
           <span>
             {bundleCount.toLocaleString()} file{bundleCount === 1 ? "" : "s"} uploaded
-            {bundleSample.length > 0 && <span className="text-slate-400">, e.g. {bundleSample.join(", ")}{bundleCount > bundleSample.length ? "…" : ""}</span>}
+            {bundleSample.length > 0 && <span className="text-faint">, e.g. {bundleSample.join(", ")}{bundleCount > bundleSample.length ? "…" : ""}</span>}
           </span>
           {bundleCount > 0 && (
             <button
-              className="text-xs font-semibold text-slate-500 hover:text-stamp-700"
+              className="text-xs font-semibold text-muted hover:text-stamp-700"
               onClick={async () => {
                 if (!confirm("Remove all per-recipient files?")) return;
                 await removeFiles(campaign.id, "kind=bundle");
@@ -299,28 +299,28 @@ export function ReviewPanel({
 
   return (
     <div className="space-y-8">
-      <dl className="divide-y divide-slate-100 text-sm">
+      <dl className="divide-y divide-rule text-sm">
         {summary.map(([k, v]) => (
           <div key={k} className="grid gap-1 py-2.5 first:pt-0 sm:grid-cols-[170px_1fr] sm:gap-6">
-            <dt className="text-slate-500">{k}</dt>
+            <dt className="text-muted">{k}</dt>
             <dd className="font-semibold break-words">{v}</dd>
           </div>
         ))}
       </dl>
 
       <section className="space-y-3 border-t border-rule pt-6">
-        <h3 className="text-lg font-bold tracking-tight">Send a test</h3>
+        <h3 className="font-wide text-lg font-bold">Send a test</h3>
         <form action={test} className="flex max-w-md flex-col gap-2 sm:flex-row">
           <input type="hidden" name="id" value={campaign.id} />
           <Input name="to" type="email" aria-label="Test recipient" defaultValue={defaultTestEmail} required />
           <SubmitButton variant="secondary" pendingText="Sending…" className="shrink-0">Send test</SubmitButton>
         </form>
-        <p className="text-xs text-slate-500">Uses the first contact&apos;s data for merge tags.</p>
+        <p className="text-xs text-muted">Uses the first contact&apos;s data for merge tags.</p>
         <Result state={testState} />
       </section>
 
       <section className="space-y-3 border-t border-rule pt-6">
-        <h3 className="text-lg font-bold tracking-tight">Send campaign</h3>
+        <h3 className="font-wide text-lg font-bold">Send campaign</h3>
         {issues.length > 0 ? (
           <Notice>
             Fix these before sending:
@@ -339,7 +339,7 @@ export function ReviewPanel({
           >
             <input type="hidden" name="id" value={campaign.id} />
             <SubmitButton pendingText="Starting…" className="px-5 py-2.5">Send campaign now</SubmitButton>
-            <p className="mt-2 text-xs text-slate-500">You can pause or cancel while it sends. Emails already delivered can&apos;t be recalled.</p>
+            <p className="mt-2 text-xs text-muted">You can pause or cancel while it sends. Emails already delivered can&apos;t be recalled.</p>
           </form>
         )}
         <Result state={startState} />
@@ -373,22 +373,20 @@ export function LiveProgress({ campaignId, initial }: { campaignId: string; init
     ["Recipients", p.total, "text-ink"],
     ["Sent", p.sent, "text-brand-700"],
     ["Failed", p.failed, p.failed ? "text-stamp-700" : "text-ink"],
-    ["Skipped", p.skipped, "text-slate-500"],
+    ["Skipped", p.skipped, "text-muted"],
   ];
 
   return (
-    <div className="rounded-lg border border-rule bg-white">
+    <div className="overflow-hidden rounded-2xl border border-rule bg-surface shadow-panel">
       <dl className="grid grid-cols-2 sm:grid-cols-4 sm:divide-x sm:divide-rule">
         {stats.map(([label, n, color]) => (
-          <div key={label} className="px-5 py-4">
-            <dt className="text-sm text-slate-500">{label}</dt>
-            <dd className={`mt-1 text-3xl font-extrabold tracking-tight tabular-nums ${color}`}>{n.toLocaleString()}</dd>
-          </div>
+          <Stat key={label} label={label} value={n} tone={color} />
         ))}
       </dl>
-      <div className="border-t border-rule px-5 py-4">
+      <div className="border-t border-rule px-5 py-5">
+        {/* The airmail stripe rolls while mail is in transit and settles when the send stops. */}
         <div
-          className="h-4 overflow-hidden rounded-sm bg-slate-100"
+          className="h-3 overflow-hidden rounded-full bg-well"
           role="progressbar"
           aria-valuenow={pct}
           aria-valuemin={0}
@@ -396,11 +394,12 @@ export function LiveProgress({ campaignId, initial }: { campaignId: string; init
           aria-label="Campaign progress"
         >
           <div
-            className={cx("cancel-lines h-full bg-brand-500 transition-[width] duration-700", live && "cancel-lines-live")}
-            style={{ width: `${Math.max(pct, live ? 2 : 0)}%` }}
+            className={cx("h-full rounded-full transition-[width] duration-700", live ? "airmail airmail-live" : "bg-brand-500")}
+            style={{ width: `${Math.max(pct, live ? 3 : 0)}%` }}
           />
         </div>
-        <p className="mt-2 text-sm text-slate-600" aria-live="polite">
+        <p className="mt-3 flex items-center gap-2 text-sm text-muted" aria-live="polite">
+          {live && <span className="h-2 w-2 animate-pulse rounded-full bg-signal-500" aria-hidden />}
           {p.status === "queued"
             ? "Waiting for the sender to pick this up and check suppressions…"
             : `${pct}% processed${live ? ", updating live" : ""}`}

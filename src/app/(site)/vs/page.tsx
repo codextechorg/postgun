@@ -17,8 +17,8 @@ export const metadata: Metadata = {
 export default function Comparisons() {
   return (
     <div className="max-w-4xl">
-      <h1 className="text-4xl font-black tracking-tight sm:text-5xl">How Postgun compares</h1>
-      <p className="mt-6 text-lg leading-relaxed text-slate-600">
+      <h1 className="font-wide text-[2.25rem] leading-[1.03] font-black sm:text-[3rem]">How Postgun compares</h1>
+      <p className="mt-6 text-lg leading-relaxed text-muted">
         Postgun is a free, hosted tool for sending mass email through your own Mailgun account, with a different file
         attachment for each recipient if you need it. Here is how it compares with the tools people usually consider
         instead.
@@ -26,10 +26,10 @@ export default function Comparisons() {
       <ul className="mt-10 divide-y divide-rule border-y border-rule">
         {comparisons.map((c) => (
           <li key={c.slug} className="py-5">
-            <Link href={`/vs/${c.slug}`} className="text-xl font-bold tracking-tight hover:text-brand-600">
+            <Link href={`/vs/${c.slug}`} className="font-wide text-xl font-bold hover:text-brand-600">
               Postgun vs {c.name}
             </Link>
-            <p className="mt-1 leading-relaxed text-slate-600">{c.summary}</p>
+            <p className="mt-1 leading-relaxed text-muted">{c.summary}</p>
           </li>
         ))}
       </ul>
