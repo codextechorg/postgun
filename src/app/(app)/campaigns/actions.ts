@@ -7,7 +7,9 @@ import { db, schema } from "@/db";
 import type { Campaign } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { firstContact, getOwnCampaign, readinessIssues } from "@/lib/campaigns";
+import { FEATURE_LABELS, hasFeature, monthlyLimit } from "@/lib/plans";
 import { refreshCounts, sendTest } from "@/lib/sender";
+import { refund, reserve } from "@/lib/usage";
 import { removeCampaignStorage } from "@/lib/storage";
 import { isEmail } from "@/lib/spreadsheet";
 
@@ -82,6 +84,8 @@ export async function saveSetup(_: FormState, form: FormData): Promise<FormState
     .from(schema.lists)
     .where(and(eq(schema.lists.id, values.listId), eq(schema.lists.userId, user.id)));
   if (!account || !list) return { error: "Connection or list not found" };
+  if (values.rotateFromLocal && !campaign.rotateFromLocal && !hasFeature(user, "rotation"))
+    return { error: `${FEATURE_LABELS.rotation} is a Pro feature. Upgrade on the Billing page.` };
 
   await db.update(schema.campaigns).set(values).where(eq(schema.campaigns.id, id));
   revalidatePath(`/campaigns/${id}`);
@@ -89,8 +93,10 @@ export async function saveSetup(_: FormState, form: FormData): Promise<FormState
 }
 
 export async function saveAttachmentRules(_: FormState, form: FormData): Promise<FormState> {
-  const { campaign } = await load(String(form.get("id")));
+  const { user, campaign } = await load(String(form.get("id")));
   if (campaign.status !== "draft") return { error: "Only drafts can be edited" };
+  if (String(form.get("pattern") ?? "").trim() && !hasFeature(user, "recipientFiles"))
+    return { error: `${FEATURE_LABELS.recipientFiles} is a Pro feature. Upgrade on the Billing page.` };
   await db
     .update(schema.campaigns)
     .set({
@@ -103,25 +109,27 @@ export async function saveAttachmentRules(_: FormState, form: FormData): Promise
 }
 
 export async function sendTestEmail(_: FormState, form: FormData): Promise<FormState> {
-  const { campaign } = await load(String(form.get("id")));
+  const { user, campaign } = await load(String(form.get("id")));
   const to = String(form.get("to") ?? "").trim();
   if (!isEmail(to)) return { error: "Enter a valid email" };
   if (!campaign.accountId) return { error: "Choose a Mailgun connection first" };
   const [account] = await db.select().from(schema.mailgunAccounts).where(eq(schema.mailgunAccounts.id, campaign.accountId));
   if (!account) return { error: "Mailgun connection not found" };
   const sample = (await firstContact(campaign.listId))?.data ?? {};
+  if (!(await reserve(user.id, 1, monthlyLimit(user)))) return { error: "Monthly email limit reached. Upgrade your plan." };
   try {
     await sendTest(campaign, account, to, sample);
     return { ok: `Test sent to ${to}` };
   } catch (err) {
+    await refund(user.id, 1);
     return { error: (err as Error).message };
   }
 }
 
 export async function startCampaign(_: FormState, form: FormData): Promise<FormState> {
-  const { campaign } = await load(String(form.get("id")));
+  const { user, campaign } = await load(String(form.get("id")));
   if (campaign.status !== "draft") return { error: "This campaign was already started" };
-  const issues = await readinessIssues(campaign);
+  const issues = await readinessIssues(campaign, user);
   if (issues.length) return { error: issues.join(" · ") };
   await db
     .update(schema.campaigns)

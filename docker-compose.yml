@@ -12,6 +12,14 @@ services:
       - SESSION_SECRET=${SERVICE_PASSWORD_64_SESSION}
       - ENCRYPTION_KEY=${SERVICE_PASSWORD_64_ENCRYPTION}
       - APP_URL=${SERVICE_FQDN_APP}
+      - SOURCE_URL=${SOURCE_URL:-}
+      - PAYPAL_ENV=${PAYPAL_ENV:-sandbox}
+      - PAYPAL_CLIENT_ID=${PAYPAL_CLIENT_ID:-}
+      - PAYPAL_CLIENT_SECRET=${PAYPAL_CLIENT_SECRET:-}
+      - PAYPAL_WEBHOOK_ID=${PAYPAL_WEBHOOK_ID:-}
+      - PAYPAL_PLAN_PRO=${PAYPAL_PLAN_PRO:-}
+      - LIFETIME_DEAL_ENABLED=${LIFETIME_DEAL_ENABLED:-false}
+      - LIFETIME_DEAL_LIMIT=${LIFETIME_DEAL_LIMIT:-100}
     volumes:
       - storage:/app/storage
     healthcheck:
@@ -31,6 +39,13 @@ services:
       - ENCRYPTION_KEY=${SERVICE_PASSWORD_64_ENCRYPTION}
       - APP_URL=${SERVICE_FQDN_APP}
       - WORKER_CONCURRENCY=${WORKER_CONCURRENCY:-3}
+      - PAYPAL_ENV=${PAYPAL_ENV:-sandbox}
+      - PAYPAL_CLIENT_ID=${PAYPAL_CLIENT_ID:-}
+      - PAYPAL_CLIENT_SECRET=${PAYPAL_CLIENT_SECRET:-}
+      - PAYPAL_WEBHOOK_ID=${PAYPAL_WEBHOOK_ID:-}
+      - PAYPAL_PLAN_PRO=${PAYPAL_PLAN_PRO:-}
+      - LIFETIME_DEAL_ENABLED=${LIFETIME_DEAL_ENABLED:-false}
+      - LIFETIME_DEAL_LIMIT=${LIFETIME_DEAL_LIMIT:-100}
     volumes:
       - storage:/app/storage
     # Healthy while the poll loop keeps reaching the database (see ALIVE_FILE in worker/index.ts).

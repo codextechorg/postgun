@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
+import { billingEnabled, effectivePlan } from "@/lib/plans";
 import { Logo } from "@/components/logo";
 import { logout } from "../(auth)/actions";
 import { Nav } from "./nav";
@@ -14,6 +15,11 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     .slice(0, 2)
     .map((w) => w[0]?.toUpperCase())
     .join("");
+  // Existing users granted Pro for a while when billing launched (npm run billing:grandfather).
+  const graceEnds =
+    billingEnabled() && user.planSource === "admin" && user.planExpiresAt && effectivePlan(user) === "pro"
+      ? user.planExpiresAt.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" })
+      : null;
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2">
@@ -30,7 +36,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
             <button className="text-sm font-semibold text-white/70 hover:text-white">Sign out</button>
           </form>
         </div>
-        <Nav />
+        <Nav billing={billingEnabled()} admin={user.role === "admin"} />
         <div className="mt-auto hidden items-center gap-3 rounded-xl bg-white/[0.06] p-3 md:flex">
           <span className="font-wide flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#8fa3ff] text-sm font-extrabold text-night" aria-hidden>
             {initials}
@@ -45,7 +51,15 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         </div>
       </aside>
       <main id="main" className="min-w-0 flex-1 px-4 py-8 md:px-12 md:py-12">
-        <div className="mx-auto max-w-6xl">{children}</div>
+        <div className="mx-auto max-w-6xl">
+          {graceEnds && (
+            <div className="mb-8 rounded-xl border border-brand-100 bg-brand-50 px-4 py-3 text-sm text-brand-700">
+              Postgun now has plans. You&apos;re on Pro for free until {graceEnds}.{" "}
+              <Link href="/billing" className="font-semibold underline">See plans</Link>
+            </div>
+          )}
+          {children}
+        </div>
       </main>
     </div>
   );

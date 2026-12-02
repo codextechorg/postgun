@@ -5,6 +5,7 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { RECIPIENT_STATUSES } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
+import { hasFeature } from "@/lib/plans";
 import { checkBundle, firstContact, getOwnCampaign, listContactCount, readinessIssues } from "@/lib/campaigns";
 import { Badge, Button, ButtonLink, Card, PageHeader, Pager, SectionTitle, Segmented, cx, segment } from "@/components/ui";
 import { ConfirmButton } from "@/components/confirm-button";
@@ -134,7 +135,7 @@ export default async function CampaignPage({ params, searchParams }: PageProps<"
         </ol>
       </nav>
 
-      {tab === "setup" && <SetupTab campaign={campaign} userId={user.id} />}
+      {tab === "setup" && <SetupTab campaign={campaign} userId={user.id} rotationLocked={!hasFeature(user, "rotation")} />}
       {tab === "content" && (
         <ContentEditor
           campaignId={campaign.id}
@@ -146,8 +147,8 @@ export default async function CampaignPage({ params, searchParams }: PageProps<"
           readOnly={false}
         />
       )}
-      {tab === "attachments" && <AttachmentsTab campaign={campaign} tags={tags.map((t) => t.key)} />}
-      {tab === "review" && <ReviewTab campaign={campaign} listName={list?.name} userEmail={user.email} />}
+      {tab === "attachments" && <AttachmentsTab campaign={campaign} tags={tags.map((t) => t.key)} locked={!hasFeature(user, "recipientFiles")} />}
+      {tab === "review" && <ReviewTab campaign={campaign} listName={list?.name} user={user} />}
       {next && (
         <div className="mt-8 flex max-w-3xl justify-end border-t border-rule pt-6">
           <ButtonLink href={`?tab=${next[0]}`} variant="secondary">
@@ -159,7 +160,7 @@ export default async function CampaignPage({ params, searchParams }: PageProps<"
   );
 }
 
-async function SetupTab({ campaign, userId }: { campaign: schema.Campaign; userId: string }) {
+async function SetupTab({ campaign, userId, rotationLocked }: { campaign: schema.Campaign; userId: string; rotationLocked: boolean }) {
   const accounts = await db
     .select()
     .from(schema.mailgunAccounts)
@@ -183,6 +184,7 @@ async function SetupTab({ campaign, userId }: { campaign: schema.Campaign; userI
       )}
       <SetupForm
         campaign={campaign}
+        rotationLocked={rotationLocked}
         accounts={accounts.map(({ id, label, domain, defaultFromName, defaultFromLocal }) => ({ id, label, domain, defaultFromName, defaultFromLocal }))}
         lists={lists.map((l) => ({ ...l, count: Number(l.count) }))}
       />
@@ -190,7 +192,7 @@ async function SetupTab({ campaign, userId }: { campaign: schema.Campaign; userI
   );
 }
 
-async function AttachmentsTab({ campaign, tags }: { campaign: schema.Campaign; tags: string[] }) {
+async function AttachmentsTab({ campaign, tags, locked }: { campaign: schema.Campaign; tags: string[]; locked: boolean }) {
   const files = await db.select().from(schema.campaignFiles).where(eq(schema.campaignFiles.campaignId, campaign.id));
   const shared = files.filter((f) => f.kind === "shared");
   const bundle = files.filter((f) => f.kind === "bundle");
@@ -198,6 +200,7 @@ async function AttachmentsTab({ campaign, tags }: { campaign: schema.Campaign; t
     <Card className="max-w-3xl p-6">
       <AttachmentsPanel
         campaign={campaign}
+        locked={locked}
         shared={shared}
         bundleCount={bundle.length}
         bundleSample={bundle.slice(0, 3).map((f) => f.filename)}
@@ -208,7 +211,7 @@ async function AttachmentsTab({ campaign, tags }: { campaign: schema.Campaign; t
   );
 }
 
-async function ReviewTab({ campaign, listName, userEmail }: { campaign: schema.Campaign; listName?: string; userEmail: string }) {
+async function ReviewTab({ campaign, listName, user }: { campaign: schema.Campaign; listName?: string; user: Awaited<ReturnType<typeof requireUser>> }) {
   const [account] = campaign.accountId
     ? await db.select().from(schema.mailgunAccounts).where(eq(schema.mailgunAccounts.id, campaign.accountId))
     : [];
@@ -238,7 +241,7 @@ async function ReviewTab({ campaign, listName, userEmail }: { campaign: schema.C
 
   return (
     <Card className="max-w-3xl p-6">
-      <ReviewPanel campaign={campaign} issues={await readinessIssues(campaign)} summary={summary} defaultTestEmail={userEmail} />
+      <ReviewPanel campaign={campaign} issues={await readinessIssues(campaign, user)} summary={summary} defaultTestEmail={user.email} />
     </Card>
   );
 }

@@ -4,6 +4,8 @@ import { and, eq, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import type { Campaign } from "@/db/schema";
 import { renderFilename } from "./merge";
+import { FEATURE_LABELS, type PlanUser, hasFeature, monthlyLimit } from "./plans";
+import { remaining } from "./usage";
 import { campaignDir } from "./storage";
 
 export async function getOwnCampaign(userId: string, id: string) {
@@ -50,7 +52,7 @@ export async function checkBundle(campaign: Campaign) {
 }
 
 // Everything that must be true before a campaign can go out.
-export async function readinessIssues(campaign: Campaign) {
+export async function readinessIssues(campaign: Campaign, user?: PlanUser & { id: string }) {
   const issues: string[] = [];
   if (!campaign.accountId) issues.push("Choose a Mailgun connection");
   if (!campaign.listId) issues.push("Choose a recipient list");
@@ -58,6 +60,19 @@ export async function readinessIssues(campaign: Campaign) {
   if (!campaign.fromName || !campaign.fromLocal) issues.push("Set the sender");
   if (!campaign.html.trim()) issues.push("Design the email content");
   if (campaign.listId && (await listContactCount(campaign.listId)) === 0) issues.push("The list has no contacts");
+  if (user) {
+    if (campaign.recipientFilePattern && !hasFeature(user, "recipientFiles"))
+      issues.push(`${FEATURE_LABELS.recipientFiles} needs the Pro plan`);
+    if (campaign.rotateFromLocal && !hasFeature(user, "rotation"))
+      issues.push(`${FEATURE_LABELS.rotation} needs the Pro plan`);
+    const limit = monthlyLimit(user);
+    if (Number.isFinite(limit) && campaign.listId) {
+      const left = await remaining(user.id, limit);
+      const contacts = await listContactCount(campaign.listId);
+      if (contacts > left)
+        issues.push(`This list has ${contacts.toLocaleString()} contacts but you have ${left.toLocaleString()} emails left this month. Upgrade your plan`);
+    }
+  }
   const bundle = await checkBundle(campaign);
   if (bundle && bundle.matched === 0) issues.push("No recipient has a matching attachment file");
   return issues;
