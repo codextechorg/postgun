@@ -52,7 +52,7 @@ const faqs: [string, string][] = [
   ],
   [
     "Can I host it myself?",
-    "Yes. The source code is public and free to self-host with no limits. You run the server, the database and the background sender yourself. The hosted plans are for people who would rather not.",
+    "Yes. Postgun is open source (AGPL-3.0) and free to self-host with no limits. You run the server, the database and the background sender yourself. The hosted plans are for people who would rather not.",
   ],
 ];
 
