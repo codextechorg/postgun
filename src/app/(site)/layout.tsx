@@ -45,7 +45,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
           <div className="space-y-3">
             <Logo onNight />
             <p className="text-white/65">
-              Postgun is free and made by <a href={publisher.url} className="font-semibold text-white hover:underline">{publisher.name}</a>.
+              Postgun is free and a product of <a href={publisher.url} target="_blank" rel="noopener" className="font-semibold text-white hover:underline">{publisher.name}</a>.
               It sends through your Mailgun account, so you keep your domain, your keys and your sending reputation.
             </p>
           </div>

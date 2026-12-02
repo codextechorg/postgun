@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/auth";
 import { definition, publisher } from "@/lib/marketing";
+import { MadeBy } from "@/components/made-by";
 import { site, siteUrl } from "@/lib/site";
 import { Logo } from "@/components/logo";
 import { MergeDemo } from "./merge-demo";
@@ -179,6 +180,7 @@ export default async function Home() {
           <div className="max-w-sm space-y-3">
             <Logo onNight />
             <p className="text-white/65">Postgun sends through your Mailgun account. You keep your domain, your keys and your sending reputation.</p>
+            <MadeBy onNight />
           </div>
           <nav className="flex flex-wrap gap-x-5 gap-y-2 font-semibold text-white/70">
             <Link href="#how-it-works" className="hover:text-white">How it works</Link>
