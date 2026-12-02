@@ -31,6 +31,7 @@ Postgun is not related to the django-postgun Python package.
 ${useCases.map((u) => `- [${u.heading}](${url}/use-cases/${u.slug}): ${u.title}`).join("\n")}
 - [Comparisons](${url}/vs)
 ${comparisons.map((c) => `- [Postgun vs ${c.name}](${url}/vs/${c.slug})`).join("\n")}
+- [Changelog](${url}/changelog): release notes
 `;
   return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 }
