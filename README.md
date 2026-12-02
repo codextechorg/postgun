@@ -1,6 +1,6 @@
 # Postgun
 
-Source-available (FSL-1.1-ALv2) mass email campaigns through your own Mailgun account. Self-host it for free with no limits,
+Open source (AGPL-3.0) mass email campaigns through your own Mailgun account. Self-host it for free with no limits,
 or use the hosted version at [postgun.codextech.org](https://postgun.codextech.org) (free plan, Pro plan).
 
 Multi-user platform for designing and sending mass email campaigns through each user's own Mailgun account.
@@ -67,7 +67,7 @@ After changing `src/db/schema.ts`, run `npm run db:generate` and commit the new 
 | `UPLOAD_DIR` | Attachment storage, shared by app and worker |
 | `WORKER_CONCURRENCY` | Campaigns sent in parallel per worker (default 3) |
 | `MAILGUN_API_BASE` | Testing only: send all Mailgun calls to a mock server |
-| `SOURCE_URL` | Link to the source code shown in the footer. Point it at your fork if you modify Postgun |
+| `SOURCE_URL` | Link to the source shown in the footer (AGPL-3.0 section 13). Point it at your fork if you modify Postgun |
 | `PAYPAL_*`, `LIFETIME_DEAL_*` | Optional hosted billing, see below. Leave unset when self-hosting |
 
 ## Self-hosting
@@ -114,8 +114,4 @@ The app and the worker need the same billing variables. PayPal is not a merchant
 
 ## License
 
-[Functional Source License 1.1, Apache 2.0 Future License (FSL-1.1-ALv2)](LICENSE).
-
-- You may use, modify, redistribute and self-host Postgun for any purpose except a Competing Use: offering it, or a product built on it, to others as a commercial product or service that substitutes for Postgun or the hosted service.
-- Internal use at your company, non-commercial use, education and professional services for a customer running Postgun are all allowed.
-- Each version becomes available under the Apache License 2.0 two years after it is released.
+[AGPL-3.0](LICENSE). If you run a modified version as a network service, you must offer your users the source of your changes.

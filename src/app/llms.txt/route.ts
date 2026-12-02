@@ -14,7 +14,7 @@ Postgun is not related to the django-postgun Python package.
 
 ## Key facts
 
-- Price: source available (FSL-1.1-ALv2, becomes Apache 2.0 after two years) and free to self-host. The hosted version has a free plan (2,000 emails a month) and Pro ($12/month or a $99 lifetime deal). Users pay Mailgun directly for the emails they send.
+- Price: open source (AGPL-3.0) and free to self-host. The hosted version has a free plan (2,000 emails a month) and Pro ($12/month or a $99 lifetime deal). Users pay Mailgun directly for the emails they send.
 - Sends through the user's own Mailgun account (API key, sending domain, US or EU region). API keys are encrypted at rest.
 - Lists: import CSV, Excel (.xlsx) or text files. Every column becomes a merge tag such as {{name}}.
 - Design: drag-and-drop email builder or raw HTML with live preview.
