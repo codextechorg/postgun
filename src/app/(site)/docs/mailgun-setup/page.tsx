@@ -63,31 +63,30 @@ export default function MailgunSetup() {
           },
         ]}
       />
-      <p className="font-mono text-sm text-brand-600">Guide</p>
-      <h1 className="mt-2 text-4xl font-black tracking-tight text-balance sm:text-5xl">{title}</h1>
-      <p className="mt-6 text-lg leading-relaxed text-slate-600">
+            <h1 className="font-wide text-[2.25rem] leading-[1.03] font-black text-balance sm:text-[3rem]">{title}</h1>
+      <p className="mt-6 text-lg leading-relaxed text-muted">
         Mailgun is a sending API, not a campaign tool: it has no list import, designer or campaign scheduler. Postgun adds
         those on top of your own Mailgun account, so the mail goes out from your domain with your reputation.
       </p>
 
       <ol className="mt-12 space-y-8">
         {steps.map(([name, text], i) => (
-          <li key={name} className="grid grid-cols-[2.5rem_1fr]">
-            <span className="font-mono text-sm text-brand-600">0{i + 1}</span>
+          <li key={name} className="grid grid-cols-[3rem_1fr]">
+            <span className="font-wide flex h-8 w-8 items-center justify-center rounded-full bg-brand-500 text-sm font-extrabold text-white">{i + 1}</span>
             <div>
-              <h2 className="text-xl font-bold tracking-tight">{name}</h2>
-              <p className="mt-1 leading-relaxed text-slate-600">{text}</p>
+              <h2 className="font-wide text-xl font-bold">{name}</h2>
+              <p className="mt-1 leading-relaxed text-muted">{text}</p>
             </div>
           </li>
         ))}
       </ol>
 
-      <h2 className="mt-14 text-2xl font-black tracking-tight">Questions</h2>
+      <h2 className="font-wide mt-14 text-2xl font-black">Questions</h2>
       <dl className="mt-4 divide-y divide-rule border-y border-rule">
         {faqs.map(([q, a]) => (
           <div key={q} className="py-4">
-            <dt className="text-lg font-bold tracking-tight">{q}</dt>
-            <dd className="mt-1 leading-relaxed text-slate-600">{a}</dd>
+            <dt className="text-lg font-bold">{q}</dt>
+            <dd className="mt-1 leading-relaxed text-muted">{a}</dd>
           </div>
         ))}
       </dl>

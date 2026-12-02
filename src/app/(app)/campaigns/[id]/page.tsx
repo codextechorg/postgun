@@ -6,7 +6,7 @@ import { db, schema } from "@/db";
 import { RECIPIENT_STATUSES } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { checkBundle, firstContact, getOwnCampaign, listContactCount, readinessIssues } from "@/lib/campaigns";
-import { Badge, Button, ButtonLink, Card, PageHeader, Pager, SectionTitle, cx } from "@/components/ui";
+import { Badge, Button, ButtonLink, Card, PageHeader, Pager, SectionTitle, Segmented, cx, segment } from "@/components/ui";
 import { ConfirmButton } from "@/components/confirm-button";
 import {
   cancelCampaign,
@@ -96,33 +96,34 @@ export default async function CampaignPage({ params, searchParams }: PageProps<"
   return (
     <>
       {header}
-      <nav aria-label="Campaign steps" className="mb-8">
-        <ol className="flex gap-2 overflow-x-auto pb-1">
+      {/* Four stops on one route: the current stop is filled cobalt, finished ones turn green. */}
+      <nav aria-label="Campaign steps" className="mb-10">
+        <ol className="flex overflow-x-auto rounded-2xl border border-rule bg-surface p-1.5 shadow-panel">
           {TABS.map(([key, label], i) => {
             const current = tab === key;
             const state = stepState[key];
             return (
-              <li key={key} className="min-w-40 flex-1">
+              <li key={key} className="min-w-44 flex-1">
                 <Link
                   href={`?tab=${key}`}
                   aria-current={current ? "step" : undefined}
                   className={cx(
-                    "flex items-center gap-3 rounded-md border-t-3 bg-white px-3 py-2.5 transition-colors",
-                    current ? "border-brand-500" : state === "done" ? "border-emerald-600 hover:bg-slate-50" : "border-rule hover:bg-slate-50",
+                    "flex items-center gap-3 rounded-xl px-3.5 py-2.5 transition-colors",
+                    current ? "bg-brand-50" : "hover:bg-sunken",
                   )}
                 >
                   <span
                     className={cx(
-                      "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold",
-                      state === "done" ? "bg-emerald-100 text-emerald-800" : current ? "bg-brand-500 text-white" : "bg-slate-100 text-slate-600",
+                      "font-wide flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-extrabold",
+                      state === "done" ? "bg-ok-100 text-ok-700" : current ? "bg-brand-500 text-white" : "border border-rule-strong text-muted",
                     )}
                     aria-hidden
                   >
                     {state === "done" ? "✓" : i + 1}
                   </span>
                   <span className="min-w-0">
-                    <span className={cx("block text-sm whitespace-nowrap", current ? "font-bold text-ink" : "font-semibold text-slate-700")}>{label}</span>
-                    <span className="block text-xs whitespace-nowrap text-slate-500">
+                    <span className={cx("block text-sm whitespace-nowrap", current ? "font-bold text-brand-700" : "font-semibold text-ink-soft")}>{label}</span>
+                    <span className="block text-xs whitespace-nowrap text-muted">
                       {state === "done" ? "Done" : state === "optional" ? "Optional" : state === "todo" ? "To do" : "Last step"}
                     </span>
                   </span>
@@ -176,7 +177,7 @@ async function SetupTab({ campaign, userId }: { campaign: schema.Campaign; userI
   return (
     <Card className="max-w-3xl p-6">
       {!accounts.length && (
-        <p className="mb-4 text-sm text-slate-600">
+        <p className="mb-4 text-sm text-muted">
           You need a Mailgun connection first. <Link href="/connections" className="font-semibold text-brand-600 underline">Connect Mailgun</Link>
         </p>
       )}
@@ -303,45 +304,40 @@ async function Report({
       <div className="mt-12">
       <SectionTitle
         aside={
-        <div className="flex flex-wrap gap-1 rounded-md border border-rule bg-white p-0.5 text-sm">
+        <Segmented>
           {[undefined, ...RECIPIENT_STATUSES].map((st) => (
-            <Link
-              key={st ?? "all"}
-              href={st ? `?status=${st}` : "?"}
-              aria-current={status === st ? "true" : undefined}
-              className={cx("rounded px-2.5 py-1 font-semibold capitalize", status === st ? "bg-ink text-white" : "text-slate-600 hover:bg-slate-100")}
-            >
+            <Link key={st ?? "all"} href={st ? `?status=${st}` : "?"} aria-current={status === st ? "true" : undefined} className={segment(status === st)}>
               {st ?? "All"}
             </Link>
           ))}
-        </div>
+        </Segmented>
         }
       >
         Recipients
       </SectionTitle>
       </div>
-      <Card className="overflow-x-auto">
+      <Card className="overflow-hidden overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-rule bg-slate-50 text-xs text-slate-500">
+          <thead className="border-b border-rule bg-sunken text-xs text-muted">
             <tr>
               <th className="px-4 py-2.5 font-semibold">Email</th>
               <th className="px-4 py-2.5 font-semibold">Status</th>
               <th className="px-4 py-2.5 font-semibold">Detail</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-rule">
             {rows.slice(0, REPORT_PAGE).map((r) => (
               <tr key={r.id}>
                 <td className="px-4 py-2">{r.email}</td>
                 <td className="px-4 py-2"><Badge>{r.status}</Badge></td>
-                <td className="max-w-md truncate px-4 py-2 text-xs text-slate-500" title={r.error ?? r.messageId ?? ""}>
+                <td className="max-w-md truncate px-4 py-2 text-xs text-muted" title={r.error ?? r.messageId ?? ""}>
                   {r.error ?? (r.sentAt ? `Sent ${r.sentAt.toISOString().replace("T", " ").slice(0, 19)} UTC` : "")}
                 </td>
               </tr>
             ))}
             {rows.length === 0 && (
               <tr>
-                <td colSpan={3} className="px-4 py-10 text-center text-slate-500">
+                <td colSpan={3} className="px-4 py-10 text-center text-muted">
                   {s === "queued" ? "Recipients appear once sending starts" : "No recipients"}
                 </td>
               </tr>
@@ -349,7 +345,7 @@ async function Report({
           </tbody>
         </table>
         {(page > 1 || hasNext) && (
-          <div className="flex justify-end border-t border-slate-100 px-4 py-3">
+          <div className="flex justify-end border-t border-rule px-4 py-3">
             <Pager page={page} hasNext={hasNext} href={(p) => `?${status ? `status=${status}&` : ""}page=${p}`} />
           </div>
         )}

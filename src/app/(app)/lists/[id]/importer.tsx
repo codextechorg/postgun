@@ -80,12 +80,12 @@ export function Importer({ listId }: { listId: string }) {
           setOver(false);
           choose(e.dataTransfer.files[0] ?? null);
         }}
-        className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed px-6 py-9 text-center transition-colors focus-within:border-brand-500 ${
-          over ? "border-brand-500 bg-brand-50" : "border-slate-300 bg-slate-50 hover:border-brand-500"
+        className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-9 text-center transition-colors focus-within:border-brand-500 ${
+          over ? "border-brand-500 bg-brand-50" : "border-rule-strong bg-sunken hover:border-brand-500"
         }`}
       >
         <span className="text-sm font-semibold">{file ? file.name : "Drop a .csv or .xlsx file, or click to browse"}</span>
-        <span className="mt-1 text-xs text-slate-500">First row must be the column headers. Existing emails are updated.</span>
+        <span className="mt-1 text-xs text-muted">First row must be the column headers. Existing emails are updated.</span>
         <input
           type="file"
           accept=".csv,.xlsx,.txt"
@@ -95,14 +95,14 @@ export function Importer({ listId }: { listId: string }) {
           onClick={(e) => ((e.target as HTMLInputElement).value = "")}
         />
       </label>
-      {busy && !preview && <p className="text-sm text-slate-500">Reading file…</p>}
+      {busy && !preview && <p className="text-sm text-muted">Reading file…</p>}
       {error && <Notice>{error}</Notice>}
       {result && <Notice tone="success">{result}</Notice>}
 
       {preview && (
         <div className="space-y-4">
-          <div className="overflow-x-auto rounded-md border border-rule">
-            <p className="border-b border-rule bg-slate-50 px-3 py-2 text-xs text-slate-500">First rows of the file. The highlighted column is used as the email address.</p>
+          <div className="overflow-x-auto rounded-xl border border-rule">
+            <p className="border-b border-rule bg-sunken px-3 py-2 text-xs text-muted">First rows of the file. The highlighted column is used as the email address.</p>
             <table className="w-full text-left text-xs">
               <thead>
                 <tr>
@@ -115,9 +115,9 @@ export function Importer({ listId }: { listId: string }) {
               </thead>
               <tbody>
                 {preview.sample.map((row, r) => (
-                  <tr key={r} className="border-t border-slate-100">
+                  <tr key={r} className="border-t border-rule">
                     {preview.headers.map((_, i) => (
-                      <td key={i} className={`max-w-48 truncate px-3 py-2 text-slate-600 ${i === emailColumn ? "bg-brand-50/60" : ""}`}>
+                      <td key={i} className={`max-w-48 truncate px-3 py-2 text-muted ${i === emailColumn ? "bg-brand-50/60" : ""}`}>
                         {row[i]}
                       </td>
                     ))}

@@ -1,8 +1,8 @@
 "use client";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import type { EditorRef } from "react-email-editor";
-import { Button, Notice, Tag, cx } from "@/components/ui";
+import { Button, Notice, Segmented, Tag, cx, segment } from "@/components/ui";
 
 // Both editors touch `window`, so load them only in the browser.
 const EmailEditor = dynamic(() => import("react-email-editor").then((m) => m.EmailEditor), {
@@ -14,8 +14,22 @@ const MonacoEditor = dynamic(() => import("@monaco-editor/react").then((m) => m.
   loading: () => <EditorLoading />,
 });
 
+// Monaco follows the app theme; the email itself always previews on white.
+const darkQuery = "(prefers-color-scheme: dark)";
+function usePrefersDark() {
+  return useSyncExternalStore(
+    (cb) => {
+      const mq = window.matchMedia(darkQuery);
+      mq.addEventListener("change", cb);
+      return () => mq.removeEventListener("change", cb);
+    },
+    () => window.matchMedia(darkQuery).matches,
+    () => false,
+  );
+}
+
 function EditorLoading() {
-  return <div className="flex h-full items-center justify-center text-sm text-slate-500">Loading editor…</div>;
+  return <div className="flex h-full items-center justify-center text-sm text-muted">Loading editor…</div>;
 }
 
 const STARTER_HTML = `<!doctype html>
@@ -52,6 +66,7 @@ export function ContentEditor({ campaignId, initialMode, initialHtml, initialDes
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
   const editorRef = useRef<EditorRef>(null);
+  const dark = usePrefersDark();
 
   const mergeTags = useMemo(
     () =>
@@ -121,7 +136,7 @@ export function ContentEditor({ campaignId, initialMode, initialHtml, initialDes
 
   if (readOnly) {
     return (
-      <div className="overflow-hidden rounded-lg border border-rule bg-white">
+      <div className="overflow-hidden rounded-2xl border border-rule bg-canvas shadow-panel">
         <iframe title="Email preview" srcDoc={fillSample(initialHtml, sample)} className="h-[70vh] w-full" sandbox="" />
       </div>
     );
@@ -130,35 +145,32 @@ export function ContentEditor({ campaignId, initialMode, initialHtml, initialDes
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-md border border-rule bg-white p-0.5 text-sm" role="group" aria-label="Editor type">
+        <Segmented role="group" aria-label="Editor type">
           {(["design", "html"] as const).map((m) => (
             <button
               key={m}
               onClick={() => (m === mode ? null : m === "html" ? switchToHtml() : switchToDesign())}
               aria-pressed={m === mode}
-              className={cx(
-                "rounded px-3 py-1.5 font-semibold",
-                m === mode ? "bg-ink text-white" : "text-slate-600 hover:text-ink",
-              )}
+              className={segment(m === mode)}
             >
               {m === "design" ? "Drag & drop" : "HTML code"}
             </button>
           ))}
-        </div>
+        </Segmented>
         <div className="flex items-center gap-3">
           {status && (
-            <span role="status" className={cx("text-sm font-semibold", status.tone === "error" ? "text-stamp-700" : "text-emerald-700")}>
+            <span role="status" className={cx("text-sm font-semibold", status.tone === "error" ? "text-stamp-700" : "text-ok-700")}>
               {status.text}
             </span>
           )}
-          {dirty && !status && <span className="text-sm text-slate-500">Unsaved changes</span>}
+          {dirty && !status && <span className="text-sm text-muted">Unsaved changes</span>}
           <Button onClick={onSave} disabled={saving}>
             {saving ? "Saving…" : "Save content"}
           </Button>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+      <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
         Merge tags:
         {tags.map((t) => (
           <Tag key={t.key}>{`{{${t.key}}}`}</Tag>
@@ -166,7 +178,7 @@ export function ContentEditor({ campaignId, initialMode, initialHtml, initialDes
       </div>
 
       {mode === "design" ? (
-        <div className="h-[75vh] overflow-hidden rounded-lg border border-rule bg-white">
+        <div className="h-[75vh] overflow-hidden rounded-2xl border border-rule bg-canvas shadow-panel">
           <EmailEditor
             ref={editorRef}
             minHeight="75vh"
@@ -181,8 +193,9 @@ export function ContentEditor({ campaignId, initialMode, initialHtml, initialDes
         </div>
       ) : (
         <div className="grid h-[75vh] gap-3 lg:grid-cols-2">
-          <div className="overflow-hidden rounded-lg border border-rule bg-white">
+          <div className="overflow-hidden rounded-2xl border border-rule bg-surface shadow-panel">
             <MonacoEditor
+              theme={dark ? "vs-dark" : "light"}
               language="html"
               value={html}
               onChange={(v) => {
@@ -192,9 +205,9 @@ export function ContentEditor({ campaignId, initialMode, initialHtml, initialDes
               options={{ minimap: { enabled: false }, wordWrap: "on", fontSize: 13, tabSize: 2 }}
             />
           </div>
-          <div className="overflow-hidden rounded-lg border border-rule bg-white">
-            <div className="border-b border-rule px-3 py-2 text-xs font-semibold text-slate-500">Preview with first contact&apos;s data</div>
-            <iframe title="Email preview" srcDoc={fillSample(html, sample)} className="h-full w-full" sandbox="" />
+          <div className="flex flex-col overflow-hidden rounded-2xl border border-rule bg-canvas shadow-panel">
+            <div className="border-b border-rule bg-surface px-3 py-2 text-xs font-semibold text-muted">Preview with first contact&apos;s data</div>
+            <iframe title="Email preview" srcDoc={fillSample(html, sample)} className="min-h-0 w-full flex-1" sandbox="" />
           </div>
         </div>
       )}

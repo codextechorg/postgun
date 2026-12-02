@@ -36,24 +36,23 @@ export default async function UseCasePage({ params }: PageProps<"/use-cases/[slu
           },
         ]}
       />
-      <p className="font-mono text-sm text-brand-600">Use case</p>
-      <h1 className="mt-2 text-4xl font-black tracking-tight text-balance sm:text-5xl">{u.heading}</h1>
-      <p className="mt-6 text-lg leading-relaxed text-slate-600">{u.intro}</p>
+            <h1 className="font-wide text-[2.25rem] leading-[1.03] font-black text-balance sm:text-[3rem]">{u.heading}</h1>
+      <p className="mt-6 text-lg leading-relaxed text-muted">{u.intro}</p>
 
-      <h2 className="mt-12 text-2xl font-black tracking-tight">How to do it</h2>
+      <h2 className="font-wide mt-12 text-2xl font-black">How to do it</h2>
       <ol className="mt-6 space-y-6">
         {u.steps.map(([title, body], i) => (
-          <li key={title} className="grid grid-cols-[2.5rem_1fr]">
-            <span className="font-mono text-sm text-brand-600">0{i + 1}</span>
+          <li key={title} className="grid grid-cols-[3rem_1fr]">
+            <span className="font-wide flex h-8 w-8 items-center justify-center rounded-full bg-brand-500 text-sm font-extrabold text-white">{i + 1}</span>
             <div>
-              <h3 className="text-lg font-bold tracking-tight">{title}</h3>
-              <p className="mt-1 leading-relaxed text-slate-600">{body}</p>
+              <h3 className="font-wide text-lg font-bold">{title}</h3>
+              <p className="mt-1 leading-relaxed text-muted">{body}</p>
             </div>
           </li>
         ))}
       </ol>
 
-      <h2 className="mt-12 text-2xl font-black tracking-tight">Example</h2>
+      <h2 className="font-wide mt-12 text-2xl font-black">Example</h2>
       <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[28rem] border-collapse text-left font-mono text-sm">
           <thead>
@@ -68,10 +67,10 @@ export default async function UseCasePage({ params }: PageProps<"/use-cases/[slu
               const fill = (pattern: string) => pattern.replace(/\{\{(\w+)\}\}/g, (_, k) => vars[k] ?? "");
               return (
                 <tr key={row[0]} className="border-b border-rule">
-                  {row.map((cell, i) => <td key={i} className="py-2 pr-4 text-slate-700">{cell}</td>)}
-                  <td className="py-2 text-slate-700">
+                  {row.map((cell, i) => <td key={i} className="py-2 pr-4 text-ink-soft">{cell}</td>)}
+                  <td className="py-2 text-ink-soft">
                     {fill(example.pattern)}
-                    {example.rename && <span className="text-slate-500"> → sent as {fill(example.rename)}</span>}
+                    {example.rename && <span className="text-muted"> → sent as {fill(example.rename)}</span>}
                   </td>
                 </tr>
               );
@@ -79,17 +78,17 @@ export default async function UseCasePage({ params }: PageProps<"/use-cases/[slu
           </tbody>
         </table>
       </div>
-      <p className="mt-3 text-sm text-slate-500">
+      <p className="mt-3 text-sm text-muted">
         Filename pattern: <code className="font-mono">{example.pattern}</code>
         {example.rename && <>, renamed to <code className="font-mono">{example.rename}</code></>}
       </p>
 
-      <h2 className="mt-12 text-2xl font-black tracking-tight">Questions</h2>
+      <h2 className="font-wide mt-12 text-2xl font-black">Questions</h2>
       <dl className="mt-4 divide-y divide-rule border-y border-rule">
         {u.faqs.map(([q, a]) => (
           <div key={q} className="py-4">
-            <dt className="text-lg font-bold tracking-tight">{q}</dt>
-            <dd className="mt-1 leading-relaxed text-slate-600">{a}</dd>
+            <dt className="text-lg font-bold">{q}</dt>
+            <dd className="mt-1 leading-relaxed text-muted">{a}</dd>
           </div>
         ))}
       </dl>

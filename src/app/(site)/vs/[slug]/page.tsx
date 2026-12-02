@@ -32,11 +32,11 @@ export default async function ComparisonPage({ params }: PageProps<"/vs/[slug]">
           ],
         }}
       />
-      <p className="font-mono text-sm text-brand-600"><Link href="/vs">Alternatives</Link> / {c.name}</p>
-      <h1 className="mt-2 text-4xl font-black tracking-tight text-balance sm:text-5xl">{c.title}</h1>
-      <p className="mt-6 text-lg leading-relaxed text-slate-600">{c.summary}</p>
+      <nav aria-label="Breadcrumb" className="text-sm text-muted"><Link href="/vs" className="font-semibold text-brand-600 hover:underline">Alternatives</Link> / {c.name}</nav>
+      <h1 className="font-wide mt-2 text-[2.25rem] leading-[1.03] font-black text-balance sm:text-[3rem]">{c.title}</h1>
+      <p className="mt-6 text-lg leading-relaxed text-muted">{c.summary}</p>
 
-      <h2 className="mt-12 text-2xl font-black tracking-tight">Feature comparison</h2>
+      <h2 className="font-wide mt-12 text-2xl font-black">Feature comparison</h2>
       <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[32rem] border-collapse text-left">
           <thead>
@@ -50,27 +50,27 @@ export default async function ComparisonPage({ params }: PageProps<"/vs/[slug]">
             {c.rows.map(([feature, postgun, them]) => (
               <tr key={feature} className="border-b border-rule align-top">
                 <th scope="row" className="py-3 pr-4 font-semibold">{feature}</th>
-                <td className="py-3 pr-4 text-slate-700">{postgun}</td>
-                <td className="py-3 text-slate-700">{them}</td>
+                <td className="py-3 pr-4 text-ink-soft">{postgun}</td>
+                <td className="py-3 text-ink-soft">{them}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="mt-3 text-sm text-slate-500">
+      <p className="mt-3 text-sm text-muted">
         Last reviewed {reviewed}. Check {c.name}&apos;s own site for current pricing and features.
       </p>
 
       <div className="mt-12 grid gap-10 sm:grid-cols-2">
         <section>
-          <h2 className="text-xl font-black tracking-tight">Choose {c.name} if</h2>
-          <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-slate-600">
+          <h2 className="font-wide text-xl font-black">Choose {c.name} if</h2>
+          <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-muted">
             {c.chooseThem.map((x) => <li key={x}>{x}</li>)}
           </ul>
         </section>
         <section>
-          <h2 className="text-xl font-black tracking-tight">Choose Postgun if</h2>
-          <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-slate-600">
+          <h2 className="font-wide text-xl font-black">Choose Postgun if</h2>
+          <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-muted">
             {c.choosePostgun.map((x) => <li key={x}>{x}</li>)}
           </ul>
         </section>

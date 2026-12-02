@@ -23,11 +23,11 @@ export function Nav() {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cx(
-              "relative rounded-md px-3 py-2 text-sm whitespace-nowrap transition-colors",
-              "md:before:absolute md:before:inset-y-1.5 md:before:-left-3 md:before:w-1 md:before:rounded-r",
+              "relative rounded-lg px-3 py-2 text-sm whitespace-nowrap transition-colors focus-visible:outline-white",
+              "md:before:absolute md:before:inset-y-2 md:before:left-0 md:before:w-[3px] md:before:rounded-full",
               active
-                ? "bg-brand-50 font-bold text-brand-700 md:before:bg-brand-500"
-                : "font-medium text-slate-600 hover:bg-slate-100 hover:text-ink",
+                ? "bg-white/10 font-semibold text-white md:before:bg-[#8fa3ff]"
+                : "font-medium text-white/65 hover:bg-white/[0.06] hover:text-white",
             )}
           >
             {item.label}

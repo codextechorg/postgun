@@ -2,7 +2,7 @@ import Link from "next/link";
 import { desc, eq, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { requireUser } from "@/lib/auth";
-import { Badge, ButtonLink, Card, EmptyState, PageHeader, SectionTitle, SendBar, cx } from "@/components/ui";
+import { Badge, ButtonLink, Card, EmptyState, PageHeader, SectionTitle, SendBar, Stat, cx } from "@/components/ui";
 
 export const metadata = { title: "Overview" };
 
@@ -54,22 +54,22 @@ export default async function Dashboard() {
                 <Link
                   href={s.href}
                   className={cx(
-                    "flex h-full items-start gap-3 rounded-lg border p-4 transition-colors",
-                    s.done ? "border-rule bg-white/60 text-slate-500" : "border-rule bg-white hover:border-brand-500",
+                    "group flex h-full items-start gap-3.5 rounded-2xl border p-5 transition-colors",
+                    s.done ? "border-rule bg-surface/60 text-muted" : "border-rule bg-surface shadow-panel hover:border-brand-500",
                   )}
                 >
                   <span
                     className={cx(
-                      "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold",
-                      s.done ? "bg-emerald-100 text-emerald-800" : "bg-brand-500 text-white",
+                      "font-wide flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-extrabold",
+                      s.done ? "bg-ok-100 text-ok-700" : "bg-brand-500 text-white",
                     )}
                     aria-hidden
                   >
                     {s.done ? "✓" : i + 1}
                   </span>
                   <span>
-                    <span className={cx("block font-semibold", s.done ? "line-through" : "text-ink")}>{s.label}</span>
-                    <span className="mt-0.5 block text-sm text-slate-500">{s.done ? "Done" : s.hint}</span>
+                    <span className={cx("block font-semibold", s.done ? "line-through" : "text-ink group-hover:text-brand-600")}>{s.label}</span>
+                    <span className="mt-0.5 block text-sm text-muted">{s.done ? "Done" : s.hint}</span>
                   </span>
                 </Link>
               </li>
@@ -78,14 +78,13 @@ export default async function Dashboard() {
         </section>
       )}
 
-      <dl className="mb-10 grid grid-cols-2 divide-rule rounded-lg border border-rule bg-white sm:grid-cols-4 sm:divide-x">
-        {stats.map(([label, n, tone]) => (
-          <div key={label} className="px-5 py-4">
-            <dt className="text-sm text-slate-500">{label}</dt>
-            <dd className={cx("mt-1 text-3xl font-extrabold tracking-tight tabular-nums", tone)}>{n.toLocaleString()}</dd>
-          </div>
-        ))}
-      </dl>
+      <Card className="mb-12">
+        <dl className="grid grid-cols-2 divide-rule sm:grid-cols-4 sm:divide-x">
+          {stats.map(([label, n, tone]) => (
+            <Stat key={label} label={label} value={n} tone={tone} />
+          ))}
+        </dl>
+      </Card>
 
       <SectionTitle aside={recent.length > 0 && <Link href="/campaigns" className="text-sm font-semibold text-brand-600 hover:underline">All campaigns</Link>}>
         Recent campaigns
@@ -95,11 +94,11 @@ export default async function Dashboard() {
           A campaign pairs a list with an email design. You can send yourself a test before it goes out.
         </EmptyState>
       ) : (
-        <Card className="divide-y divide-slate-100">
+        <Card className="divide-y divide-rule overflow-hidden">
           {recent.map((c) => (
-            <Link key={c.id} href={`/campaigns/${c.id}`} className="grid gap-2 px-5 py-3.5 hover:bg-slate-50 sm:grid-cols-[1fr_180px_auto] sm:items-center sm:gap-6">
+            <Link key={c.id} href={`/campaigns/${c.id}`} className="grid gap-2 px-5 py-4 transition-colors hover:bg-sunken sm:grid-cols-[1fr_180px_auto] sm:items-center sm:gap-6">
               <span className="truncate font-semibold">{c.name}</span>
-              <span className="text-sm text-slate-500 tabular-nums">
+              <span className="text-sm text-muted tabular-nums">
                 {c.total > 0 ? (
                   <>
                     {c.sent.toLocaleString()} of {c.total.toLocaleString()} sent

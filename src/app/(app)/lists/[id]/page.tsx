@@ -61,12 +61,12 @@ export default async function ListPage({ params, searchParams }: PageProps<"/lis
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <Card className="p-5">
-          <h2 className="mb-4 text-lg font-bold tracking-tight">Import recipients</h2>
+          <h2 className="font-wide mb-4 text-lg font-bold">Import recipients</h2>
           <Importer listId={list.id} />
         </Card>
         <Card className="space-y-4 p-5">
-          <h2 className="text-lg font-bold tracking-tight">Merge tags</h2>
-          <p className="text-sm text-slate-500">Use these in the subject, body or attachment names.</p>
+          <h2 className="font-wide text-lg font-bold">Merge tags</h2>
+          <p className="text-sm text-muted">Use these in the subject, body or attachment names.</p>
           <ul className="flex flex-wrap gap-1.5">
             {["email", ...list.columns.map((c) => c.key), "unsubscribe_url"].map((k) => (
               <li key={k}>
@@ -97,11 +97,11 @@ export default async function ListPage({ params, searchParams }: PageProps<"/lis
         )}
       </div>
 
-      <Card className="overflow-x-auto">
+      <Card className="overflow-hidden overflow-x-auto">
         <form action={deleteContacts}>
           <input type="hidden" name="listId" value={list.id} />
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-rule bg-slate-50 text-xs text-slate-500">
+            <thead className="border-b border-rule bg-sunken text-xs text-muted">
               <tr>
                 <th className="w-10 px-4 py-2" />
                 <th className="px-4 py-2.5 font-semibold">Email</th>
@@ -110,7 +110,7 @@ export default async function ListPage({ params, searchParams }: PageProps<"/lis
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-rule">
               {rows.map((r) => (
                 <tr key={r.id} className="has-checked:bg-brand-50">
                   <td className="px-4 py-2">
@@ -118,13 +118,13 @@ export default async function ListPage({ params, searchParams }: PageProps<"/lis
                   </td>
                   <td className="px-4 py-2">{r.email}</td>
                   {cols.map((c) => (
-                    <td key={c.key} className="max-w-56 truncate px-4 py-2 text-slate-600">{r.data[c.key]}</td>
+                    <td key={c.key} className="max-w-56 truncate px-4 py-2 text-muted">{r.data[c.key]}</td>
                   ))}
                 </tr>
               ))}
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={cols.length + 2} className="px-4 py-10 text-center text-slate-500">
+                  <td colSpan={cols.length + 2} className="px-4 py-10 text-center text-muted">
                     {q ? `No contacts match “${q}”` : "No contacts yet. Import a file above."}
                   </td>
                 </tr>
@@ -132,7 +132,7 @@ export default async function ListPage({ params, searchParams }: PageProps<"/lis
             </tbody>
           </table>
           {rows.length > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rule px-4 py-3">
               <ConfirmButton variant="danger" className="py-1.5 text-xs" message="Delete the selected contacts?">
                 Delete selected
               </ConfirmButton>

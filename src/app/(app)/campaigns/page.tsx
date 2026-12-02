@@ -29,18 +29,18 @@ export default async function CampaignsPage() {
           Name your first campaign above. Next you&apos;ll choose a list, design the email and send yourself a test.
         </EmptyState>
       ) : (
-        <Card className="divide-y divide-slate-100">
+        <Card className="divide-y divide-rule overflow-hidden">
           {campaigns.map((c) => (
             <Link
               key={c.id}
               href={`/campaigns/${c.id}`}
-              className="grid gap-3 px-5 py-4 hover:bg-slate-50 md:grid-cols-[minmax(0,1fr)_200px_100px] md:items-center md:gap-6"
+              className="grid gap-3 px-5 py-4 transition-colors hover:bg-sunken md:grid-cols-[minmax(0,1fr)_200px_100px] md:items-center md:gap-6"
             >
               <div className="min-w-0">
                 <p className="truncate font-semibold">{c.name}</p>
-                <p className="truncate text-sm text-slate-500">{c.subject || "No subject yet"}</p>
+                <p className="truncate text-sm text-muted">{c.subject || "No subject yet"}</p>
               </div>
-              <div className="text-sm text-slate-500 tabular-nums">
+              <div className="text-sm text-muted tabular-nums">
                 {c.total > 0 ? (
                   <>
                     <span>
