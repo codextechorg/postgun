@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Terms of service", alternates: { can
 export default function Terms() {
   return (
     <LegalPage title="Terms of service" updated="December 2026">
-      <p>These terms cover your use of the hosted Postgun service at postgun.codextech.org, run by Codex Tech. The Postgun source code is separately licensed under the Functional Source License (FSL-1.1-ALv2), and self-hosting it is not covered by these terms.</p>
+      <p>These terms cover your use of the hosted Postgun service at postgun.codextech.org, run by Codex Tech. The Postgun source code is separately licensed under the AGPL-3.0, and self-hosting it is not covered by these terms.</p>
       <h2>Your account</h2>
       <p>You are responsible for your account, your Mailgun credentials and everything sent through them. Keep your password private.</p>
       <h2>Acceptable use</h2>
