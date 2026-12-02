@@ -4,7 +4,7 @@ Thanks for helping. Postgun is licensed under AGPL-3.0, and contributions are ac
 
 ## Setup
 
-See "Local development" in the README. You need Node 20.9+ and MariaDB.
+See "Local development" in the README. You need Node 24+ (26 LTS recommended) and MariaDB.
 
 ## Before you open a pull request
 
