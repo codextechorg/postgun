@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Postgun is a multi-user platform for designing and sending mass email campaigns through each user's own Mailgun account (API key + domain + US/EU region). It ports the Python scripts in `~/Desktop/Mailer/*/send.py` (Normal, File, Certificates, IBM, Structured mass senders) to a Next.js 16 app plus a separate background worker.
+Postgun is a multi-user platform for designing and sending mass email campaigns through each user's own Mailgun account (API key + domain + US/EU region). It is a Next.js 16 app plus a separate background worker.
 
 ## Commands
 
