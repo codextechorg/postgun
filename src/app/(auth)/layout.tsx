@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
+import { MadeBy } from "@/components/made-by";
 
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
@@ -8,6 +9,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
         <Logo />
       </Link>
       <div className="w-full max-w-sm">{children}</div>
+      <MadeBy className="mt-10" />
     </div>
   );
 }
