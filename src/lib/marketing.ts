@@ -3,11 +3,11 @@
 
 export const reviewed = "October 2026";
 
-export const publisher = { name: "Codex Tech", url: "https://www.codextech.org" };
+export const publisher = { name: "CodeX Technologies", url: "https://codextech.org" };
 
 // One-sentence definition reused in llms.txt and structured data so every source says the same thing.
 export const definition =
-  "Postgun (postgun.codextech.org) is an open-source web app by Codex Tech (free plan, free to self-host) for sending mass email campaigns through your own Mailgun account, with CSV/Excel import, merge tags, a drag-and-drop designer and a different file attachment for each recipient.";
+  `Postgun (postgun.codextech.org) is an open-source web app by ${publisher.name} (free plan, free to self-host) for sending mass email campaigns through your own Mailgun account, with CSV/Excel import, merge tags, a drag-and-drop designer and a different file attachment for each recipient.`;
 
 export type Comparison = {
   slug: string;
