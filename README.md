@@ -33,7 +33,7 @@ Recipients are snapshotted when sending starts, so a crash or redeploy resumes w
 
 ## Local development
 
-Requires Node 20.9+ and MariaDB (or MySQL 8).
+Requires Node 24+ (26 LTS recommended) and MariaDB (or MySQL 8).
 
 ```bash
 cp .env.example .env      # fill in DATABASE_URL, SESSION_SECRET, ENCRYPTION_KEY
