@@ -10,6 +10,7 @@ export function LegalLinks() {
       <Link href="/terms" className="hover:text-white">Terms</Link>
       <Link href="/privacy" className="hover:text-white">Privacy</Link>
       <Link href="/refunds" className="hover:text-white">Refunds</Link>
+      <Link href="/changelog" className="hover:text-white">Changelog</Link>
       <a href={sourceUrl()} className="hover:text-white">Source code (AGPL-3.0)</a>
     </nav>
   );
