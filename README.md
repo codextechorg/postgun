@@ -113,6 +113,10 @@ can't overshoot.
 
 The app and the worker need the same billing variables. PayPal is not a merchant of record: VAT and sales tax are your responsibility.
 
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for release notes. The same notes are on the site at `/changelog`.
+
 ## License
 
 [AGPL-3.0](LICENSE). If you run a modified version as a network service, you must offer your users the source of your changes.
