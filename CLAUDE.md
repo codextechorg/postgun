@@ -50,6 +50,18 @@ Env vars are documented in `.env.example` and `README.md`. `DATABASE_URL` must U
 
 **Editors**: `content-editor.tsx` loads `react-email-editor` (Unlayer, stores design JSON + exported HTML) and Monaco via `next/dynamic` with `ssr: false`. Switching design→HTML is one-way.
 
+## Billing, quota and admin (optional layers)
+
+**Billing is opt-in.** `billingEnabled()` (`src/lib/plans.ts`) is true only when `PAYPAL_CLIENT_ID` is set. When false, `monthlyLimit()` is Infinity and `hasFeature()` is always true, so a self-hosted install is unlimited with no Billing/pricing UI. `plans.ts` and `usage.ts` must not import `server-only` because the worker uses them.
+
+**Plans:** Free (2k emails/month) and Pro (50k/month, plus per-recipient attachments and sender rotation, monthly via PayPal Subscriptions or a limited lifetime deal via PayPal Orders). `users.planSource` (`subscription | lifetime | admin`) decides who may change the plan: subscription webhook events never override `lifetime` or `admin`.
+
+**Quota ledger:** `user_usage (userId, period YYYY-MM UTC, emailsSent)` is incremented, not recomputed from campaigns (the one exception to the "counters are recomputed" rule), so deleting a campaign can't reset a quota. `reserve()` in `src/lib/usage.ts` atomically claims quota before each chunk in `runCampaign` and `refund()` returns failed or abandoned recipients, so parallel campaigns can't overshoot. When nothing is granted the campaign is paused with a clear `lastError`; it does not auto-resume next month. Test sends reserve 1.
+
+**PayPal:** `src/lib/paypal.ts` (REST client), `src/lib/billing.ts` (state changes). The return page `(app)/billing/return` verifies with PayPal, never trusting the URL; `api/billing/paypal/webhook` verifies the signature, dedupes on `paypal_events`, and is the source of truth after checkout.
+
+**Admin is a DB role** (`users.role`, granted with `npm run admin:grant -- <email>`), never an email allowlist, because signup doesn't verify email. `requireAdmin()` guards every admin page and server action; admin actions are audited in `admin_actions`. Suspended users (`users.suspendedAt`) are treated as signed out by `getUser()` and skipped by the worker's `claim()`. Admin pages show campaign metadata only, never Mailgun keys, contacts or HTML.
+
 ## Deployment
 
 Coolify uses `docker-compose.yml`, which defines `app` and `worker` services built from one `Dockerfile`. MariaDB is a separate Coolify resource reached through `DATABASE_URL` (the compose resource needs "Connect to Predefined Network"). The `app` service runs `npm run db:migrate && npm start`, and the `worker` service runs `npm run worker`. Both mount the same `storage` volume, which must be shared because uploads are written by the app and read by the worker.

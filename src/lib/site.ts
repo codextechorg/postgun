@@ -5,6 +5,9 @@ export const siteUrl = () => {
   return /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
 };
 
+// AGPL §13: users of a hosted copy must be able to get the source. Self-hosters can point this at their fork.
+export const sourceUrl = () => process.env.SOURCE_URL || "https://github.com/codextechorg/postgun";
+
 export const site = {
   name: "Postgun",
   title: "Postgun: Mass Email Campaigns via Your Own Mailgun",

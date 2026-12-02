@@ -1,5 +1,8 @@
 # Postgun
 
+Open source (AGPL-3.0) mass email campaigns through your own Mailgun account. Self-host it for free with no limits,
+or use the hosted version at [postgun.codextech.org](https://postgun.codextech.org) (free plan, Pro plan).
+
 Multi-user platform for designing and sending mass email campaigns through each user's own Mailgun account.
 It is the web version of the `send.py` scripts (Normal / File / Certificates / Structured mass senders).
 
@@ -64,3 +67,51 @@ After changing `src/db/schema.ts`, run `npm run db:generate` and commit the new 
 | `UPLOAD_DIR` | Attachment storage, shared by app and worker |
 | `WORKER_CONCURRENCY` | Campaigns sent in parallel per worker (default 3) |
 | `MAILGUN_API_BASE` | Testing only: send all Mailgun calls to a mock server |
+| `SOURCE_URL` | Link to the source shown in the footer (AGPL-3.0 section 13). Point it at your fork if you modify Postgun |
+| `PAYPAL_*`, `LIFETIME_DEAL_*` | Optional hosted billing, see below. Leave unset when self-hosting |
+
+## Self-hosting
+
+Everything above is all you need. With no `PAYPAL_CLIENT_ID` set, billing is off: there are no email limits, every
+feature is unlocked, and the Billing page and pricing page don't exist.
+
+The public pages under `src/app/(site)` (terms, privacy, refunds, comparisons) are written for the hosted service
+run by Codex Tech. Replace them with your own text before opening your instance to other people.
+
+## Admin
+
+Admin is a database role, not an email allowlist (signup doesn't verify email, so an allowlist could be claimed by
+whoever registers first). Register in the app, then grant yourself access:
+
+```bash
+npm run admin:grant -- you@example.com
+npm run admin:revoke -- you@example.com
+```
+
+Admins get an **Admin** section: platform overview (users, usage, revenue), a searchable user list with plan and usage,
+a user page to change plans, set a custom monthly limit, suspend or unsuspend, and a feed of every campaign across users.
+The admin tools show metadata only, never Mailgun keys, recipient lists or email bodies. Every admin action is logged
+to `admin_actions`.
+
+## Optional: hosted billing with PayPal
+
+Used by postgun.codextech.org. Free plan: 2,000 emails a month. Pro: 50,000 emails a month plus per-recipient
+attachments and sender address rotation, monthly (PayPal Subscriptions) or a limited lifetime deal (PayPal Orders).
+Limits are counted in a ledger (`user_usage`) that the worker reserves from before each send, so parallel campaigns
+can't overshoot.
+
+1. Create a REST app at developer.paypal.com (sandbox first). Set `PAYPAL_ENV`, `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`.
+2. `npm run paypal:setup` creates the Pro product and monthly plan and prints `PAYPAL_PLAN_PRO`.
+3. Add a webhook to the app pointing at `<APP_URL>/api/billing/paypal/webhook` with the events
+   `BILLING.SUBSCRIPTION.*`, `PAYMENT.SALE.COMPLETED`, `PAYMENT.CAPTURE.COMPLETED`, `PAYMENT.CAPTURE.REFUNDED`, and set `PAYPAL_WEBHOOK_ID`.
+4. Optional lifetime deal: `LIFETIME_DEAL_ENABLED=true`, `LIFETIME_DEAL_LIMIT=100`.
+5. When launching billing on an instance that already has users, order matters: deploy and migrate with the PayPal
+   variables **unset**, run `npm run billing:grandfather -- 60` once (gives every existing user Pro for 60 days so
+   running campaigns and quotas aren't cut off), and only then set the PayPal variables and redeploy. Grandfathered
+   users can still subscribe or buy lifetime at any time; a paid plan replaces the grace grant.
+
+The app and the worker need the same billing variables. PayPal is not a merchant of record: VAT and sales tax are your responsibility.
+
+## License
+
+[AGPL-3.0](LICENSE). If you run a modified version as a network service, you must offer your users the source of your changes.

@@ -2,6 +2,9 @@ import Link from "next/link";
 import { desc, eq, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { requireUser } from "@/lib/auth";
+import { billingEnabled, effectivePlan, monthlyLimit, PLANS } from "@/lib/plans";
+import { getUsed, nextPeriodStart } from "@/lib/usage";
+import { UsageMeter } from "@/components/usage-meter";
 import { Badge, ButtonLink, Card, EmptyState, PageHeader, SectionTitle, SendBar, Stat, cx } from "@/components/ui";
 
 export const metadata = { title: "Overview" };
@@ -35,6 +38,8 @@ export default async function Dashboard() {
     ["Lists", Number(lists.n), "text-ink"],
   ];
 
+  const showUsage = billingEnabled();
+  const used = showUsage ? await getUsed(user.id) : 0;
   const setupLeft = steps.filter((s) => !s.done).length;
 
   return (
@@ -76,6 +81,22 @@ export default async function Dashboard() {
             ))}
           </ol>
         </section>
+      )}
+
+      {showUsage && (
+        <Card className="mb-6 p-5">
+          <div className="mb-3 flex items-center justify-between text-sm">
+            <span className="font-semibold">{PLANS[effectivePlan(user)].name} plan</span>
+            <Link href="/billing" className="font-semibold text-brand-600 hover:underline">
+              {effectivePlan(user) === "free" ? "Upgrade" : "Manage"}
+            </Link>
+          </div>
+          <UsageMeter
+            used={used}
+            limit={monthlyLimit(user)}
+            resets={nextPeriodStart().toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}
+          />
+        </Card>
       )}
 
       <Card className="mb-12">

@@ -14,7 +14,9 @@ import {
   sendMessage,
 } from "./mailgun";
 import { UNSUBSCRIBE_TAG, ensureUnsubscribe, render, renderFilename, toMailgunTemplate } from "./merge";
+import { hasFeature, monthlyLimit } from "./plans";
 import { campaignDir } from "./storage";
+import { nextPeriodStart, refund, reserve } from "./usage";
 
 const BATCH_SIZE = 500; // Mailgun allows up to 1000 recipients per batch call
 const SINGLE_CHUNK = 50;
@@ -287,6 +289,26 @@ async function currentStatus(campaignId: string) {
   return row?.status;
 }
 
+async function loadOwner(userId: string) {
+  const [owner] = await db
+    .select({
+      plan: schema.users.plan,
+      planExpiresAt: schema.users.planExpiresAt,
+      customMonthlyLimit: schema.users.customMonthlyLimit,
+      suspendedAt: schema.users.suspendedAt,
+    })
+    .from(schema.users)
+    .where(eq(schema.users.id, userId));
+  return owner ?? null;
+}
+
+async function pauseWith(campaignId: string, message: string) {
+  await db
+    .update(schema.campaigns)
+    .set({ status: "paused", lastError: message })
+    .where(and(eq(schema.campaigns.id, campaignId), eq(schema.campaigns.status, "sending")));
+}
+
 /**
  * Sends a claimed campaign until it finishes, is paused/canceled, or loses its lock.
  * `heartbeat` refreshes the lock and returns false when another worker took over.
@@ -307,6 +329,24 @@ export async function runCampaign(campaignId: string, heartbeat: () => Promise<b
     ? await db.select().from(schema.mailgunAccounts).where(eq(schema.mailgunAccounts.id, campaign.accountId))
     : [];
   if (!account) return fail("The Mailgun connection for this campaign no longer exists.");
+
+  const owner = await loadOwner(campaign.userId);
+  if (!owner) return fail("The account that owns this campaign no longer exists.");
+  if (owner.suspendedAt) {
+    await db
+      .update(schema.campaigns)
+      .set({ status: "paused", lastError: "Account suspended" })
+      .where(eq(schema.campaigns.id, campaignId));
+    return;
+  }
+  // Only checked when a campaign starts, so campaigns already sending when billing launched keep going.
+  if (
+    campaign.status === "queued" &&
+    ((campaign.recipientFilePattern && !hasFeature(owner, "recipientFiles")) ||
+      (campaign.rotateFromLocal && !hasFeature(owner, "rotation")))
+  ) {
+    return fail("This campaign uses Pro features (per-recipient attachments or sender rotation). Upgrade to Pro to send it.");
+  }
 
   try {
     const creds = credentials(account);
@@ -354,18 +394,50 @@ export async function runCampaign(campaignId: string, heartbeat: () => Promise<b
         .limit(single ? SINGLE_CHUNK : BATCH_SIZE);
       if (!batch.length) break;
 
-      if (single) {
-        let next = 0;
-        await Promise.all(
-          Array.from({ length: SINGLE_CONCURRENCY }, async () => {
-            while (next < batch.length) await sendOne(ctx, batch[next++]);
-          }),
+      // Reserve this chunk against the monthly quota first, so campaigns running in parallel can't overshoot.
+      const current = await loadOwner(campaign.userId);
+      if (!current || current.suspendedAt) {
+        await pauseWith(campaignId, "Account suspended");
+        return;
+      }
+      const granted = await reserve(campaign.userId, batch.length, monthlyLimit(current));
+      if (granted === 0) {
+        await refreshCounts(campaignId);
+        await pauseWith(
+          campaignId,
+          `Monthly email limit reached. Upgrade your plan, or press Resume after ${nextPeriodStart().toISOString().slice(0, 10)} when the limit resets.`,
         );
-      } else if (ctx.sender.rotating) {
-        // One Mailgun call carries one From header, so split the batch at each address change.
-        for (let i = 0; i < batch.length; i += ROTATE_EVERY) await sendBatch(ctx, batch.slice(i, i + ROTATE_EVERY));
-      } else {
-        await sendBatch(ctx, batch);
+        log(`campaign ${campaignId} paused: monthly limit reached`);
+        return;
+      }
+      const chunk = batch.slice(0, granted);
+
+      try {
+        if (single) {
+          let next = 0;
+          await Promise.all(
+            Array.from({ length: SINGLE_CONCURRENCY }, async () => {
+              while (next < chunk.length) await sendOne(ctx, chunk[next++]);
+            }),
+          );
+        } else if (ctx.sender.rotating) {
+          // One Mailgun call carries one From header, so split the batch at each address change.
+          for (let i = 0; i < chunk.length; i += ROTATE_EVERY) await sendBatch(ctx, chunk.slice(i, i + ROTATE_EVERY));
+        } else {
+          await sendBatch(ctx, chunk);
+        }
+      } finally {
+        // Anything in the chunk that did not go out (failed, or abandoned by a fatal error) gives its quota back.
+        const [{ n }] = await db
+          .select({ n: sql<number>`count(*)` })
+          .from(schema.campaignRecipients)
+          .where(
+            and(
+              inArray(schema.campaignRecipients.id, chunk.map((r) => r.id)),
+              sql`${schema.campaignRecipients.status} <> 'sent'`,
+            ),
+          );
+        await refund(campaign.userId, Number(n)).catch(() => {});
       }
       const counts = await refreshCounts(campaignId);
       log(`campaign ${campaignId}: ${counts.sent} sent, ${counts.failed} failed, ${counts.pending} pending`);

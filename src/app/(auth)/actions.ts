@@ -35,6 +35,8 @@ export async function login(_: AuthState, form: FormData): Promise<AuthState> {
   if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
     return { error: "Incorrect email or password" };
   }
+  if (user.suspendedAt) return { error: "This account is suspended. Contact support." };
+  await db.update(schema.users).set({ lastLoginAt: new Date(), lastSeenAt: new Date() }).where(eq(schema.users.id, user.id));
   await createSession(user.id);
   redirect("/dashboard");
 }

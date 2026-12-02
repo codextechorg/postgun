@@ -1,5 +1,6 @@
 "use client";
 import { useActionState, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Field, Input, Notice, Select, Stat, Tag, cx } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
@@ -14,11 +15,21 @@ function Result({ state }: { state: FormState }) {
 
 type Account = { id: string; label: string; domain: string; defaultFromName: string; defaultFromLocal: string };
 
+function ProBadge() {
+  return (
+    <Link href="/billing" className="ml-2 rounded-full bg-brand-100 px-2 py-0.5 align-middle text-[0.65rem] font-bold tracking-wide text-brand-700 uppercase">
+      Pro
+    </Link>
+  );
+}
+
 export function SetupForm({
   campaign,
   accounts,
   lists,
+  rotationLocked = false,
 }: {
+  rotationLocked?: boolean;
   campaign: Campaign;
   accounts: Account[];
   lists: { id: string; name: string; count: number }[];
@@ -77,10 +88,11 @@ export function SetupForm({
             type="checkbox"
             name="rotateFromLocal"
             defaultChecked={campaign.rotateFromLocal}
+            disabled={rotationLocked && !campaign.rotateFromLocal}
             className="mt-0.5 h-4 w-4 accent-brand-500"
           />
           <span>
-            <span className="block text-sm font-semibold text-ink">Rotate sender address</span>
+            <span className="block text-sm font-semibold text-ink">Rotate sender address{rotationLocked && <ProBadge />}</span>
             <span className="block text-xs text-muted">
               Helps keep your spam rate down on large campaigns by spreading them across many sender addresses. Every
               100 recipients get a newly generated address, like k3f9x2qa@{account?.domain ?? "domain"}, while the
@@ -159,6 +171,7 @@ async function removeFiles(campaignId: string, query: string) {
 
 export function AttachmentsPanel({
   campaign,
+  locked = false,
   shared,
   bundleCount,
   bundleSample,
@@ -166,6 +179,7 @@ export function AttachmentsPanel({
   tags,
 }: {
   campaign: Campaign;
+  locked?: boolean;
   shared: CampaignFile[];
   bundleCount: number;
   bundleSample: string[];
@@ -210,7 +224,7 @@ export function AttachmentsPanel({
 
       <section className="space-y-4 border-t border-rule pt-8">
         <div>
-          <h3 className="font-wide text-lg font-bold">A different file for each recipient</h3>
+          <h3 className="font-wide text-lg font-bold">A different file for each recipient{locked && <ProBadge />}</h3>
           <p className="text-sm text-muted">
             For certificates and tickets. Upload all files (or one ZIP), then tell us how to find each person&apos;s file using
             their list columns. Emails are sent one by one in this mode.
@@ -220,12 +234,17 @@ export function AttachmentsPanel({
         <form action={action} className="space-y-4">
           <input type="hidden" name="id" value={campaign.id} />
           <Result state={state} />
+          {locked && (
+            <Notice tone="info">
+              Per-recipient attachments are part of the Pro plan. <Link href="/billing" className="font-semibold underline">See plans</Link>
+            </Notice>
+          )}
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="File name pattern" hint={<>e.g. <code>certificate {"{{order}}"}.jpg</code>. Leave empty to turn off.</>}>
-              <Input name="pattern" defaultValue={campaign.recipientFilePattern} placeholder="certificate {{order}}.jpg" />
+              <Input name="pattern" defaultValue={campaign.recipientFilePattern} disabled={locked} placeholder="certificate {{order}}.jpg" />
             </Field>
             <Field label="Rename attachment to (optional)" hint={<>e.g. <code>{"{{name}}"}.jpg</code></>}>
-              <Input name="rename" defaultValue={campaign.recipientFileRename} placeholder="{{name}}.jpg" />
+              <Input name="rename" defaultValue={campaign.recipientFileRename} disabled={locked} placeholder="{{name}}.jpg" />
             </Field>
           </div>
           <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
@@ -234,7 +253,7 @@ export function AttachmentsPanel({
               <Tag key={t}>{`{{${t}}}`}</Tag>
             ))}
           </p>
-          <SubmitButton variant="secondary">Save pattern</SubmitButton>
+          <SubmitButton variant="secondary" disabled={locked}>Save pattern</SubmitButton>
         </form>
 
         <div className="flex items-center justify-between text-sm">
