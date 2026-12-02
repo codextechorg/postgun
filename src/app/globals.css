@@ -1,71 +1,238 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+/*
+ * Airmail identity. Every colour is a variable so the whole app swaps to the
+ * dark palette from prefers-color-scheme without per-component dark: classes.
+ */
+@theme inline {
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
-  /* Franking-ink cobalt: primary actions and "in progress" */
-  --color-brand-50: #eef1fc;
-  --color-brand-100: #dbe1f8;
-  --color-brand-200: #b7c3f1;
-  --color-brand-500: #2a43c4;
-  --color-brand-600: #2238a8;
-  --color-brand-700: #1b2d86;
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-well: var(--well);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  /* The sidebar and other "night" chrome stays dark in both themes. */
+  --color-night: var(--night);
+  /* Email content is always rendered on white, whatever the app theme. */
+  --color-canvas: #ffffff;
 
-  /* Postmark red: failures and destructive actions only */
-  --color-stamp-50: #fbeef0;
-  --color-stamp-200: #f0c3c9;
-  --color-stamp-600: #c42b3a;
-  --color-stamp-700: #a1202e;
+  /* Airmail cobalt: primary actions and links */
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-200: var(--brand-200);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
 
-  --color-ink: #15223b;
-  --color-paper: #f2f4f3;
-  --color-rule: #d9dfe3;
+  /* Par avion red: failures and destructive actions only */
+  --color-stamp-50: var(--stamp-50);
+  --color-stamp-200: var(--stamp-200);
+  --color-stamp-600: var(--stamp-600);
+  --color-stamp-700: var(--stamp-700);
+
+  /* Signal amber: something is sending right now */
+  --color-signal-50: var(--signal-50);
+  --color-signal-500: var(--signal-500);
+  --color-signal-700: var(--signal-700);
+
+  /* Delivered */
+  --color-ok-50: var(--ok-50);
+  --color-ok-100: var(--ok-100);
+  --color-ok-600: var(--ok-600);
+  --color-ok-700: var(--ok-700);
+
+  --shadow-panel: var(--panel-shadow);
+  --shadow-lift: var(--lift-shadow);
 }
 
-html {
+:root {
   color-scheme: light;
+  --paper: #edf1f8;
+  --surface: #ffffff;
+  --sunken: #f4f7fb;
+  --well: #e6ebf3;
+  --rule: #d5dce8;
+  --rule-strong: #b4bfd0;
+  --ink: #0f1a33;
+  --ink-soft: #2e3a55;
+  --muted: #56627c;
+  --faint: #8a95ab;
+  --night: #0f1a33;
+
+  --brand-50: #ebefff;
+  --brand-100: #d6deff;
+  --brand-200: #adbdff;
+  --brand-500: #2440d8;
+  --brand-600: #1c33b5;
+  --brand-700: #172a8f;
+
+  --stamp-50: #fdecee;
+  --stamp-200: #f7c2c8;
+  --stamp-600: #e2374a;
+  --stamp-700: #b8233a;
+
+  --signal-50: #fef6e4;
+  --signal-500: #f5b83d;
+  --signal-700: #8a5a00;
+
+  --ok-50: #e8f6ef;
+  --ok-100: #cdebdc;
+  --ok-600: #1e8a5a;
+  --ok-700: #146b45;
+
+  --panel-shadow: 0 1px 2px rgb(15 26 51 / 0.05), 0 14px 32px -26px rgb(15 26 51 / 0.45);
+  --lift-shadow: 0 2px 4px rgb(15 26 51 / 0.06), 0 24px 48px -28px rgb(15 26 51 / 0.55);
+
+  /* The airmail envelope border: red and blue bars on a 45° slant. */
+  --airmail: repeating-linear-gradient(
+    -45deg,
+    var(--stamp-600) 0 9px,
+    var(--surface) 9px 14px,
+    var(--brand-500) 14px 23px,
+    var(--surface) 23px 28px
+  );
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper: #0b1328;
+    --surface: #121c36;
+    --sunken: #0f182f;
+    --well: #1a2542;
+    --rule: #24304f;
+    --rule-strong: #36446a;
+    --ink: #e9eef8;
+    --ink-soft: #c3ccdf;
+    --muted: #93a0ba;
+    --faint: #66728d;
+    --night: #08101f;
+
+    --brand-50: #172254;
+    --brand-100: #1e2c6b;
+    --brand-200: #2d3f92;
+    --brand-500: #4a63f0;
+    --brand-600: #7a90ff;
+    --brand-700: #a9b8ff;
+
+    --stamp-50: #3a1520;
+    --stamp-200: #6b2533;
+    --stamp-600: #ff5c6e;
+    --stamp-700: #ff8a97;
+
+    --signal-50: #3a2c0e;
+    --signal-500: #f5b83d;
+    --signal-700: #f7c866;
+
+    --ok-50: #0f2e22;
+    --ok-100: #144030;
+    --ok-600: #3cc48a;
+    --ok-700: #6fd9a9;
+
+    --panel-shadow: 0 0 0 1px rgb(255 255 255 / 0.02);
+    --lift-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.7);
+  }
 }
 
 body {
-  background: var(--color-paper);
-  color: var(--color-ink);
-  font-feature-settings: "ss01", "tnum" 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-optical-sizing: auto;
+}
+
+/* Expanded Archivo for headings and figures: the type carries the postal-label voice. */
+@utility font-wide {
+  font-stretch: 125%;
+  letter-spacing: -0.02em;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-brand-500);
+  outline: 2px solid var(--brand-500);
   outline-offset: 2px;
 }
 
 ::selection {
-  background: var(--color-brand-100);
+  background: var(--brand-100);
 }
 
-/* Postal cancellation lines: the one decorative motif, reused by the logo, hero and send progress. */
-.cancel-lines {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='8' viewBox='0 0 40 8'%3E%3Cpath d='M0 4c5 0 5-3 10-3s5 3 10 3 5 3 10 3 5-3 10-3' fill='none' stroke='%23fff' stroke-opacity='.45' stroke-width='1.4'/%3E%3C/svg%3E");
-  background-size: 40px 8px;
-  background-repeat: repeat-x;
-  background-position: 0 center;
+/* The airmail stripe: the one decorative motif. It marks mail in transit. */
+.airmail {
+  background-image: var(--airmail);
 }
 
-.cancel-lines-live {
-  animation: cancel-roll 1.2s linear infinite;
+.airmail-edge {
+  border: 6px solid transparent;
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    var(--airmail) border-box;
 }
 
-@keyframes cancel-roll {
+.airmail-live {
+  background-size: 39.6px 39.6px;
+  animation: airmail-roll 0.9s linear infinite;
+}
+
+@keyframes airmail-roll {
   to {
-    background-position: 40px center;
+    background-position: 39.6px 0;
   }
 }
 
+/* Hero: a postmark landing on the envelope. */
+@keyframes stamp-in {
+  0% {
+    opacity: 0;
+    transform: scale(1.6) rotate(-4deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.94) rotate(-14deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-12deg);
+  }
+}
+
+@keyframes letter-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.stamp-in {
+  animation: stamp-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+.letter-in {
+  animation: letter-in 0.35s ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .cancel-lines-live,
+  .airmail-live,
+  .stamp-in,
+  .letter-in,
   .animate-pulse {
     animation: none;
   }
   * {
     transition-duration: 0s !important;
   }
+}
+
+/* Cobalt rings vanish on the night sidebar and footers; use white there. */
+.bg-night :focus-visible {
+  outline-color: #fff;
 }

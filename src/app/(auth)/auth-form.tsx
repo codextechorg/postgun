@@ -9,9 +9,11 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [state, action] = useActionState<AuthState, FormData>(mode === "login" ? login : register, undefined);
   const isLogin = mode === "login";
   return (
-    <Card className="p-6 sm:p-8">
-      <h1 className="text-2xl font-extrabold tracking-tight">{isLogin ? "Sign in" : "Create your account"}</h1>
-      <p className="mt-1 text-sm text-slate-500">
+    <Card className="overflow-hidden">
+      <div className="airmail h-1.5" aria-hidden />
+      <div className="p-6 sm:p-8">
+      <h1 className="font-wide text-2xl font-extrabold">{isLogin ? "Sign in" : "Create your account"}</h1>
+      <p className="mt-1 text-sm text-muted">
         {isLogin ? "Use the email you registered with." : "Connect Mailgun and send your first campaign in minutes."}
       </p>
       <form action={action} className="mt-6 space-y-4">
@@ -31,12 +33,13 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           {isLogin ? "Sign in" : "Create account"}
         </SubmitButton>
       </form>
-      <p className="mt-6 text-center text-sm text-slate-500">
+      <p className="mt-6 text-center text-sm text-muted">
         {isLogin ? "New here? " : "Already have an account? "}
         <Link href={isLogin ? "/register" : "/login"} className="font-semibold text-brand-600 hover:underline">
           {isLogin ? "Create an account" : "Sign in"}
         </Link>
       </p>
+      </div>
     </Card>
   );
 }

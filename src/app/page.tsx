@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { getUser } from "@/lib/auth";
 import { definition, publisher } from "@/lib/marketing";
 import { site, siteUrl } from "@/lib/site";
-import { Logo, Postmark } from "@/components/logo";
+import { Logo } from "@/components/logo";
+import { MergeDemo } from "./merge-demo";
 import { JsonLd } from "@/components/json-ld";
 import { ButtonLink } from "@/components/ui";
 
@@ -55,35 +56,6 @@ const faqs = [
   ],
 ];
 
-const recipients = [
-  { name: "Amira Haddad", file: "certificate 0412.pdf" },
-  { name: "Tomás Rivera", file: "certificate 0413.pdf" },
-  { name: "Grace Okafor", file: "certificate 0414.pdf" },
-];
-
-function Envelope({ name, file, i, front }: { name: string; file: string; i: number; front: boolean }) {
-  return (
-    <div
-      className="relative overflow-hidden rounded-md border border-rule bg-white p-5 shadow-[0_1px_0_var(--color-rule),0_12px_24px_-16px_rgb(21_34_59/0.35)]"
-      style={{ marginTop: i ? "-0.75rem" : 0, transform: `translateX(${i * 28}px) rotate(${(i - 1) * 1.5}deg)` }}
-    >
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <p className="text-xs text-slate-500">To</p>
-          <p className="truncate font-bold">{name}</p>
-          {front && (
-            <>
-              <p className="mt-3 text-sm text-slate-600">Dear {name.split(" ")[0]}, your certificate is attached.</p>
-              <p className="mt-2 inline-flex rounded bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-600">{file}</p>
-            </>
-          )}
-        </div>
-        <Postmark className="shrink-0 -rotate-12 text-brand-500/80" size={34} />
-      </div>
-    </div>
-  );
-}
-
 export default async function Home() {
   if (await getUser()) redirect("/dashboard");
   const url = siteUrl();
@@ -116,90 +88,108 @@ export default async function Home() {
     },
   ];
   return (
-    <div className="mx-auto flex min-h-screen max-w-6xl flex-col px-4 sm:px-6">
+    <div className="min-h-screen">
       <JsonLd data={jsonLd} />
-      <header className="flex items-center justify-between py-6">
-        <Logo />
-        <nav className="flex gap-2">
-          <ButtonLink href="/login" variant="ghost">Sign in</ButtonLink>
-          <ButtonLink href="/register">Create account</ButtonLink>
-        </nav>
-      </header>
+      <div className="mx-auto flex max-w-6xl flex-col px-4 sm:px-6">
+        <header className="flex items-center justify-between py-6">
+          <Logo />
+          <nav className="flex gap-2">
+            <ButtonLink href="/login" variant="ghost" className="max-sm:hidden">Sign in</ButtonLink>
+            <ButtonLink href="/register">Create account</ButtonLink>
+          </nav>
+        </header>
 
-      <section className="grid items-center gap-14 py-16 md:grid-cols-[1.1fr_1fr] md:py-24">
-        <div>
-          <h1 className="text-5xl leading-[0.95] font-black tracking-tight text-balance sm:text-6xl lg:text-7xl">
-            Thousands of emails. Each one addressed by name.
-          </h1>
-          <p className="mt-6 max-w-lg text-lg leading-relaxed text-slate-600">
-            Import your list, design the email, attach a different certificate to every recipient, and send it through
-            your own Mailgun account. Postgun handles batching, retries, unsubscribes and sender rotation to keep spam
-            rates low.
-          </p>
-          <div className="mt-10 flex flex-wrap gap-3">
-            <ButtonLink href="/register" className="px-5 py-3 text-base">Create free account</ButtonLink>
-            <ButtonLink href="/login" variant="secondary" className="px-5 py-3 text-base">Sign in</ButtonLink>
+        <section className="grid items-center gap-16 pt-14 pb-20 lg:grid-cols-[1.15fr_1fr] lg:pt-20 lg:pb-28">
+          <div>
+            <h1 className="font-wide text-[2.6rem] leading-[0.98] font-black text-balance sm:text-[3.5rem] xl:text-[4.25rem]">
+              Thousands of emails. Each one addressed by name.
+            </h1>
+            <p className="mt-7 max-w-xl text-lg leading-relaxed text-muted">
+              Import your list, design the email, attach a different certificate to every recipient, and send it through
+              your own Mailgun account. Postgun handles batching, retries, unsubscribes and sender rotation to keep spam
+              rates low.
+            </p>
+            <div className="mt-10 flex flex-wrap gap-3">
+              <ButtonLink href="/register" className="px-5 py-3 text-base">Create free account</ButtonLink>
+              <ButtonLink href="/docs/mailgun-setup" variant="secondary" className="px-5 py-3 text-base">See how Mailgun connects</ButtonLink>
+            </div>
           </div>
-        </div>
+          <MergeDemo />
+        </section>
+      </div>
 
-        <div className="relative w-full max-w-md pr-14 pb-8 md:justify-self-end" aria-hidden>
-          {recipients.map((r, i) => (
-            <Envelope key={r.name} {...r} i={i} front={i === recipients.length - 1} />
+      <section className="border-y border-rule bg-surface">
+        <div className="mx-auto grid max-w-6xl gap-x-14 gap-y-10 px-4 py-20 sm:grid-cols-2 sm:px-6">
+          {features.map(([title, body]) => (
+            <div key={title} className="max-w-md border-t-2 border-ink pt-5">
+              <h2 className="font-wide text-xl font-bold">{title}</h2>
+              <p className="mt-2.5 leading-relaxed text-muted">{body}</p>
+            </div>
           ))}
         </div>
       </section>
 
-      <section className="grid gap-x-12 gap-y-8 border-t border-rule py-16 sm:grid-cols-2">
-        {features.map(([title, body]) => (
-          <div key={title} className="max-w-md">
-            <h2 className="text-lg font-bold tracking-tight">{title}</h2>
-            <p className="mt-2 leading-relaxed text-slate-600">{body}</p>
+      <div className="mx-auto flex max-w-6xl flex-col px-4 sm:px-6">
+        <section id="how-it-works" className="py-20">
+          <h2 className="font-wide text-[2rem] font-black">How it works</h2>
+          {/* A real sequence, so it is drawn as a route: one line, four stops. */}
+          <ol className="relative mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+            <span className="absolute top-[1.1rem] right-0 left-0 hidden h-0.5 bg-rule lg:block" aria-hidden />
+            {steps.map(([title, body], i) => (
+              <li key={title} className="relative">
+                <span className="font-wide relative flex h-9 w-9 items-center justify-center rounded-full bg-brand-500 text-sm font-extrabold text-white ring-6 ring-paper">
+                  {i + 1}
+                </span>
+                <h3 className="font-wide mt-5 text-lg font-bold">{title}</h3>
+                <p className="mt-2 leading-relaxed text-muted">{body}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section id="faq" className="grid gap-10 border-t border-rule py-20 lg:grid-cols-[1fr_2fr]">
+          <div>
+            <h2 className="font-wide text-[2rem] font-black">Questions</h2>
+            <div className="mt-6">
+              <ButtonLink href="/register" className="px-5 py-3 text-base">Create free account</ButtonLink>
+            </div>
           </div>
-        ))}
-      </section>
+          <div className="divide-y divide-rule border-y border-rule">
+            {faqs.map(([q, a]) => (
+              <details key={q} className="group py-4">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-lg font-bold">
+                  <h3>{q}</h3>
+                  <span
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-rule text-brand-600 transition group-open:rotate-45 group-open:border-brand-500"
+                    aria-hidden
+                  >
+                    +
+                  </span>
+                </summary>
+                <p className="mt-2 max-w-2xl leading-relaxed text-muted">{a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      </div>
 
-      <section id="how-it-works" className="border-t border-rule py-16">
-        <h2 className="text-3xl font-black tracking-tight">How it works</h2>
-        <ol className="mt-8 grid gap-x-12 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-          {steps.map(([title, body], i) => (
-            <li key={title}>
-              <p className="font-mono text-sm text-brand-600">0{i + 1}</p>
-              <h3 className="mt-1 text-lg font-bold tracking-tight">{title}</h3>
-              <p className="mt-2 leading-relaxed text-slate-600">{body}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section id="faq" className="border-t border-rule py-16">
-        <h2 className="text-3xl font-black tracking-tight">Questions</h2>
-        <div className="mt-8 max-w-3xl divide-y divide-rule border-y border-rule">
-          {faqs.map(([q, a]) => (
-            <details key={q} className="group py-4">
-              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-lg font-bold tracking-tight">
-                <h3>{q}</h3>
-                <span className="text-brand-600 transition group-open:rotate-45" aria-hidden>+</span>
-              </summary>
-              <p className="mt-2 leading-relaxed text-slate-600">{a}</p>
-            </details>
-          ))}
+      <footer className="bg-night text-white">
+        <div className="airmail h-1" aria-hidden />
+        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 text-sm sm:px-6 md:flex-row md:items-center md:justify-between">
+          <div className="max-w-sm space-y-3">
+            <Logo onNight />
+            <p className="text-white/65">Postgun sends through your Mailgun account. You keep your domain, your keys and your sending reputation.</p>
+          </div>
+          <nav className="flex flex-wrap gap-x-5 gap-y-2 font-semibold text-white/70">
+            <Link href="#how-it-works" className="hover:text-white">How it works</Link>
+            <Link href="#faq" className="hover:text-white">FAQ</Link>
+            <Link href="/use-cases/bulk-certificates" className="hover:text-white">Certificates</Link>
+            <Link href="/docs/mailgun-setup" className="hover:text-white">Mailgun setup</Link>
+            <Link href="/vs" className="hover:text-white">Compare</Link>
+            <Link href="/login" className="hover:text-white">Sign in</Link>
+            <Link href="/register" className="hover:text-white">Create account</Link>
+          </nav>
         </div>
-        <div className="mt-10">
-          <ButtonLink href="/register" className="px-5 py-3 text-base">Create free account</ButtonLink>
-        </div>
-      </section>
-
-      <footer className="mt-auto flex flex-col gap-4 border-t border-rule py-8 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between">
-        <p>Postgun sends through your Mailgun account. You keep your domain, your keys and your sending reputation.</p>
-        <nav className="flex flex-wrap gap-x-5 gap-y-2 font-semibold">
-          <Link href="#how-it-works" className="hover:text-ink">How it works</Link>
-          <Link href="#faq" className="hover:text-ink">FAQ</Link>
-          <Link href="/use-cases/bulk-certificates" className="hover:text-ink">Certificates</Link>
-          <Link href="/docs/mailgun-setup" className="hover:text-ink">Mailgun setup</Link>
-          <Link href="/vs" className="hover:text-ink">Compare</Link>
-          <Link href="/login" className="hover:text-ink">Sign in</Link>
-          <Link href="/register" className="hover:text-ink">Create account</Link>
-        </nav>
       </footer>
     </div>
   );

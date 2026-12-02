@@ -37,7 +37,7 @@ export default async function SuppressionsPage({ searchParams }: PageProps<"/sup
             <Input name="q" type="search" aria-label="Search by email" defaultValue={q} placeholder="Search email" className="w-64" />
             <Button variant="secondary">Search</Button>
           </form>
-          <Card className="divide-y divide-slate-100">
+          <Card className="divide-y divide-rule overflow-hidden">
             {rows.map((r) => (
               <div key={r.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
                 <span className="min-w-0 truncate">{r.email}</span>
@@ -45,13 +45,13 @@ export default async function SuppressionsPage({ searchParams }: PageProps<"/sup
                   <Badge tone={r.reason === "unsubscribe" ? "paused" : r.reason === "manual" ? "draft" : "failed"}>{r.reason}</Badge>
                   <form action={removeSuppression}>
                     <input type="hidden" name="id" value={r.id} />
-                    <button className="text-xs font-semibold text-slate-500 hover:text-stamp-700" aria-label={`Stop suppressing ${r.email}`}>Remove</button>
+                    <button className="text-xs font-semibold text-muted hover:text-stamp-700" aria-label={`Stop suppressing ${r.email}`}>Remove</button>
                   </form>
                 </div>
               </div>
             ))}
             {rows.length === 0 && (
-              <p className="px-4 py-10 text-center text-sm text-slate-500">
+              <p className="px-4 py-10 text-center text-sm text-muted">
                 {q ? `No suppressed address matches “${q}”` : "No suppressed addresses yet. Unsubscribes and bounces will appear here."}
               </p>
             )}
@@ -61,8 +61,8 @@ export default async function SuppressionsPage({ searchParams }: PageProps<"/sup
           </div>
         </div>
         <Card className="h-fit p-5">
-          <h2 className="text-lg font-bold tracking-tight">Add addresses</h2>
-          <p className="mt-1 mb-3 text-sm text-slate-500">One per line, or separated by commas.</p>
+          <h2 className="font-wide text-lg font-bold">Add addresses</h2>
+          <p className="mt-1 mb-3 text-sm text-muted">One per line, or separated by commas.</p>
           <form action={addSuppressions} className="space-y-3">
             <Textarea
               name="emails"
