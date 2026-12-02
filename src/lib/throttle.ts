@@ -19,10 +19,17 @@ const hashKey = (key: string) => createHash("sha256").update(key).digest("hex");
  * behind Cloudflare set CLIENT_IP_HEADER=cf-connecting-ip). Null when absent, so callers skip
  * IP-only limits instead of putting every visitor in one shared bucket.
  */
+let warnedNoIp = false;
+
 export async function clientIp(): Promise<string | null> {
   // The proxy must overwrite this header; anything that isn't a well-formed IP is ignored.
   const value = (await headers()).get(process.env.CLIENT_IP_HEADER || "x-real-ip")?.trim() ?? "";
-  return isIP(value) ? value : null;
+  if (isIP(value)) return value;
+  if (!warnedNoIp) {
+    warnedNoIp = true;
+    console.warn(`No valid client IP in the "${process.env.CLIENT_IP_HEADER || "x-real-ip"}" header; per-IP limits are degraded. Set CLIENT_IP_HEADER to the header your proxy sets.`);
+  }
+  return null;
 }
 
 async function count(key: string) {
