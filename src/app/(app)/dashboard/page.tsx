@@ -115,9 +115,9 @@ export default async function Dashboard() {
           A campaign pairs a list with an email design. You can send yourself a test before it goes out.
         </EmptyState>
       ) : (
-        <Card className="divide-y divide-rule overflow-hidden">
+        <Card className="rows divide-y divide-rule overflow-hidden">
           {recent.map((c) => (
-            <Link key={c.id} href={`/campaigns/${c.id}`} className="grid gap-2 px-5 py-4 transition-colors hover:bg-sunken sm:grid-cols-[1fr_180px_auto] sm:items-center sm:gap-6">
+            <Link key={c.id} href={`/campaigns/${c.id}`} className="row-link grid gap-2 px-5 py-4 sm:grid-cols-[1fr_180px_auto] sm:items-center sm:gap-6">
               <span className="truncate font-semibold">{c.name}</span>
               <span className="text-sm text-muted tabular-nums">
                 {c.total > 0 ? (

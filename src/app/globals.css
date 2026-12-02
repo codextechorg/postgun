@@ -220,11 +220,153 @@ body {
   animation: letter-in 0.35s ease-out both;
 }
 
+/*
+ * Motion layer. One easing family across the app so everything moves alike:
+ * --ease-out for things arriving, --ease-spring for small confirmations.
+ * Every animated element's resting style is its final state, so turning motion
+ * off (reduced-motion below) still shows complete content.
+ */
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes ping-ring {
+  75%,
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* A page arriving: its direct children rise in one after another. */
+.page-in > * {
+  animation: rise 0.5s var(--ease-out) backwards;
+}
+.page-in > :nth-child(2) { animation-delay: 60ms; }
+.page-in > :nth-child(3) { animation-delay: 120ms; }
+.page-in > :nth-child(4) { animation-delay: 180ms; }
+.page-in > :nth-child(5) { animation-delay: 240ms; }
+.page-in > :nth-child(n + 6) { animation-delay: 300ms; }
+
+.rise {
+  animation: rise 0.45s var(--ease-out) backwards;
+}
+
+/* List rows: cascade in, then on hover a cobalt bar slides in at the left edge. */
+.rows > * {
+  animation: rise 0.4s var(--ease-out) backwards;
+}
+.rows > :nth-child(2) { animation-delay: 40ms; }
+.rows > :nth-child(3) { animation-delay: 80ms; }
+.rows > :nth-child(4) { animation-delay: 120ms; }
+.rows > :nth-child(5) { animation-delay: 160ms; }
+.rows > :nth-child(6) { animation-delay: 200ms; }
+.rows > :nth-child(n + 7) { animation-delay: 240ms; }
+
+.row-link {
+  position: relative;
+  transition: background-color 0.2s;
+}
+.row-link::before {
+  content: "";
+  position: absolute;
+  inset: 0.75rem auto 0.75rem 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--brand-500);
+  transform: scaleY(0);
+  transition: transform 0.25s var(--ease-out);
+}
+.row-link:hover,
+.row-link:focus-visible {
+  background: var(--sunken);
+}
+.row-link:hover::before,
+.row-link:focus-visible::before {
+  transform: scaleY(1);
+}
+
+/* Loading placeholder: a soft sheen sweeping across a well-coloured block. */
+.skeleton {
+  border-radius: 0.5rem;
+  background: linear-gradient(90deg, var(--well) 0%, var(--sunken) 40%, var(--well) 80%) 0 0 / 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+/* "Sending" status dot: a ring radiates outward from it. */
+.ping {
+  position: relative;
+}
+.ping::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: ping-ring 1.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.spinner {
+  animation: spin 0.7s linear infinite;
+}
+
+/* Native <dialog> confirmations: backdrop fades, panel pops up. */
+dialog.confirm[open] {
+  animation: pop 0.25s var(--ease-out);
+}
+dialog.confirm[open]::backdrop {
+  animation: fade 0.2s ease-out;
+}
+dialog.confirm::backdrop {
+  background: rgb(8 16 31 / 0.55);
+  backdrop-filter: blur(3px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .airmail-live,
   .stamp-in,
   .letter-in,
-  .animate-pulse {
+  .animate-pulse,
+  .page-in > *,
+  .rise,
+  .rows > *,
+  .skeleton,
+  .ping::after,
+  dialog.confirm[open],
+  dialog.confirm[open]::backdrop {
     animation: none;
   }
   * {

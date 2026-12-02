@@ -34,9 +34,9 @@ export default async function ListsPage() {
           Name a list above, then upload a CSV or Excel file. Any column, like name or order number, can go into the email.
         </EmptyState>
       ) : (
-        <Card className="divide-y divide-rule overflow-hidden">
+        <Card className="rows divide-y divide-rule overflow-hidden">
           {lists.map((l) => (
-            <Link key={l.id} href={`/lists/${l.id}`} className="flex items-center justify-between gap-4 px-5 py-4 hover:bg-sunken">
+            <Link key={l.id} href={`/lists/${l.id}`} className="row-link flex items-center justify-between gap-4 px-5 py-4">
               <span className="min-w-0">
                 <span className="block truncate font-semibold">{l.name}</span>
                 <span className="block text-sm text-muted">Created {dateFmt.format(l.createdAt)}</span>
