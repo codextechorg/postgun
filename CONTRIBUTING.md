@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping. Postgun is licensed under the Functional Source License (FSL-1.1-ALv2). Every contribution also requires agreeing to the Contributor License Agreement below.
+Thanks for helping. Postgun is licensed under AGPL-3.0. Every contribution also requires agreeing to the Contributor License Agreement below.
 
 ## Setup
 
@@ -21,7 +21,7 @@ Please open an issue before starting large changes.
 
 ## Contributor License Agreement (CLA)
 
-Postgun is owned by Kerolos Gad (the "Maintainer"). To keep the option of offering Postgun under other licenses, including commercial ones, the Maintainer needs rights to every contribution beyond what the project license alone grants. You keep the copyright to your work.
+Postgun is owned by Kerolos Gad (the "Maintainer"). To keep the option of offering Postgun under other licenses, including commercial ones, the Maintainer needs rights to every contribution beyond what AGPL-3.0 alone grants. You keep the copyright to your work.
 
 ### How to agree
 
@@ -39,7 +39,7 @@ By agreeing, you ("You") accept these terms for every Contribution You submit to
 
 2. **Copyright license.** You grant the Maintainer, and anyone who receives software from the Maintainer, a perpetual, worldwide, non-exclusive, royalty-free, irrevocable license to:
    - reproduce, modify, prepare derivative works of, publicly display, publicly perform and distribute Your Contributions and derivative works of them;
-   - sublicense all of these rights under any license terms, including proprietary or commercial licenses and licenses other than FSL-1.1-ALv2 or the Apache License 2.0.
+   - sublicense all of these rights under any license terms, including proprietary or commercial licenses and licenses other than AGPL-3.0.
 
 3. **Patent license.** You grant the Maintainer, and anyone who receives software from the Maintainer, a perpetual, worldwide, non-exclusive, royalty-free, irrevocable license under any patent claims You can license to make, use, sell, offer for sale, import and otherwise transfer Your Contributions. The license covers only claims that Your Contribution infringes, alone or combined with the Project. If anyone sues claiming that the Project or a Contribution infringes a patent, every patent license granted to them under this Agreement ends on the date the suit is filed.
 
