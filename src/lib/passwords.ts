@@ -29,6 +29,14 @@ export function passwordProblem(password: string, email?: string): string | null
   return null;
 }
 
+/** A random temporary password an admin can read out to a user: 4 groups of 4 unambiguous characters. */
+export function temporaryPassword() {
+  const alphabet = "abcdefghjkmnpqrstuvwxyzACDEFGHJKMNPQRTUVWXY23456789";
+  const bytes = crypto.getRandomValues(new Uint32Array(16));
+  const chars = Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
+  return chars.match(/.{4}/g)!.join("-");
+}
+
 export const hashPassword = (password: string) => bcrypt.hash(password, BCRYPT_COST);
 
 // Compared against when the email doesn't exist, so a wrong email takes as long as a wrong password.
