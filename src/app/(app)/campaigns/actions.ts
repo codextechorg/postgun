@@ -139,6 +139,25 @@ export async function startCampaign(_: FormState, form: FormData): Promise<FormS
   return { ok: "Queued" };
 }
 
+// Pro-only features a campaign uses that its owner no longer has (e.g. after a downgrade).
+function lockedFeature(user: Parameters<typeof hasFeature>[0], campaign: Campaign) {
+  if (campaign.recipientFilePattern && !hasFeature(user, "recipientFiles")) return FEATURE_LABELS.recipientFiles;
+  if (campaign.rotateFromLocal && !hasFeature(user, "rotation")) return FEATURE_LABELS.rotation;
+  return null;
+}
+
+// Refuses to restart a campaign that needs a feature the owner lost; records why on the campaign.
+async function blockedByPlan(user: Parameters<typeof hasFeature>[0], campaign: Campaign) {
+  const locked = lockedFeature(user, campaign);
+  if (!locked) return false;
+  await db
+    .update(schema.campaigns)
+    .set({ lastError: `${locked} needs the Pro plan. Upgrade, or turn it off in Setup, to continue.` })
+    .where(eq(schema.campaigns.id, campaign.id));
+  revalidatePath(`/campaigns/${campaign.id}`);
+  return true;
+}
+
 async function setStatus(form: FormData, from: Campaign["status"][], to: Campaign["status"]) {
   const { campaign } = await load(String(form.get("id")));
   if (from.includes(campaign.status)) {
@@ -152,7 +171,8 @@ export async function pauseCampaign(form: FormData) {
 }
 
 export async function resumeCampaign(form: FormData) {
-  const { campaign } = await load(String(form.get("id")));
+  const { user, campaign } = await load(String(form.get("id")));
+  if (["paused", "failed"].includes(campaign.status) && (await blockedByPlan(user, campaign))) return;
   // A campaign paused before the worker built recipients goes back to the queue.
   const to = campaign.total > 0 ? "sending" : "queued";
   await setStatus(form, ["paused", "failed"], to);
@@ -163,8 +183,9 @@ export async function cancelCampaign(form: FormData) {
 }
 
 export async function retryFailed(form: FormData) {
-  const { campaign } = await load(String(form.get("id")));
+  const { user, campaign } = await load(String(form.get("id")));
   if (!["completed", "failed", "paused"].includes(campaign.status)) return;
+  if (await blockedByPlan(user, campaign)) return;
   await db
     .update(schema.campaignRecipients)
     .set({ status: "pending", error: null })
