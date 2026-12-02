@@ -40,6 +40,8 @@ export const users = mysqlTable("users", {
   passwordHash: varchar("password_hash", { length: 100 }).notNull(),
   // Embedded in the session JWT. Bumping it signs the user out everywhere (password change, suspension).
   sessionVersion: int("session_version").notNull().default(0),
+  // Set when an admin issues a temporary password; the app asks for a new one before anything else.
+  mustChangePassword: boolean("must_change_password").notNull().default(false),
   role: mysqlEnum("role", ["user", "admin"]).notNull().default("user"),
   // Billing (only used when PAYPAL_CLIENT_ID is set; self-hosted installs ignore all of these).
   plan: mysqlEnum("plan", ["free", "pro"]).notNull().default("free"),

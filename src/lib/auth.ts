@@ -21,6 +21,7 @@ export const getUser = cache(async () => {
       customMonthlyLimit: schema.users.customMonthlyLimit,
       suspendedAt: schema.users.suspendedAt,
       sessionVersion: schema.users.sessionVersion,
+      mustChangePassword: schema.users.mustChangePassword,
     })
     .from(schema.users)
     .where(eq(schema.users.id, session.userId));

@@ -4,7 +4,7 @@ import { requireAdmin } from "@/lib/auth";
 import { userDetail } from "@/lib/admin";
 import { effectivePlan, monthlyLimit } from "@/lib/plans";
 import { Badge, Card, PageHeader, SectionTitle } from "@/components/ui";
-import { PlanForm, SuspendForm } from "./forms";
+import { PlanForm, ResetPasswordForm, SuspendForm } from "./forms";
 
 export const metadata = { title: "Admin · User" };
 const dt = (d: Date | null) => (d ? d.toISOString().slice(0, 16).replace("T", " ") + " UTC" : "—");
@@ -66,6 +66,12 @@ export default async function AdminUser({ params }: PageProps<"/admin/users/[id]
             customLimit={user.customMonthlyLimit?.toString() ?? ""}
           />
         </Card>
+        {user.role !== "admin" && (
+          <Card className="p-6 lg:col-span-2">
+            <h2 className="font-wide mb-4 text-lg font-bold">Reset password</h2>
+            <ResetPasswordForm userId={user.id} />
+          </Card>
+        )}
         {user.role !== "admin" && (
           <Card className="p-6 lg:col-span-2">
             <h2 className="font-wide mb-4 text-lg font-bold">{user.suspendedAt ? "Reinstate" : "Suspend"}</h2>

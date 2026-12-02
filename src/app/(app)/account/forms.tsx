@@ -39,12 +39,12 @@ export function EmailForm({ email }: { email: string }) {
   );
 }
 
-export function PasswordForm() {
+export function PasswordForm({ temporary = false }: { temporary?: boolean }) {
   const [state, action] = useActionState<FormState, FormData>(changePassword, undefined);
   return (
     <form action={action} className="space-y-4">
       <Result state={state} />
-      <Field label="Current password">
+      <Field label={temporary ? "Temporary password" : "Current password"}>
         <Input name="current" type="password" autoComplete="current-password" required />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">

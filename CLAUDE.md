@@ -60,7 +60,7 @@ Env vars are documented in `.env.example` and `README.md`. `DATABASE_URL` must U
 
 **PayPal:** `src/lib/paypal.ts` (REST client), `src/lib/billing.ts` (state changes). The return page `(app)/billing/return` verifies with PayPal, never trusting the URL; `api/billing/paypal/webhook` verifies the signature, dedupes on `paypal_events`, and is the source of truth after checkout.
 
-**Admin is a DB role** (`users.role`, granted with `npm run admin:grant -- <email>`), never an email allowlist, because signup doesn't verify email. `requireAdmin()` guards every admin page and server action; admin actions are audited in `admin_actions`. Suspended users (`users.suspendedAt`) are treated as signed out by `getUser()` and skipped by the worker's `claim()`. Admin pages show campaign metadata only, never Mailgun keys, contacts or HTML.
+**Admin is a DB role** (`users.role`, granted with `npm run admin:grant -- <email>`), never an email allowlist, because signup doesn't verify email. `requireAdmin()` guards every admin page and server action; admin actions are audited in `admin_actions`. An admin can issue a temporary password from a user's admin page (`resetPassword`): it revokes sessions and sets `users.mustChangePassword`, and the app layout then shows only a new-password form until it's changed. Admin accounts can't be reset this way. Suspended users (`users.suspendedAt`) are treated as signed out by `getUser()` and skipped by the worker's `claim()`. Admin pages show campaign metadata only, never Mailgun keys, contacts or HTML.
 
 ## Deployment
 

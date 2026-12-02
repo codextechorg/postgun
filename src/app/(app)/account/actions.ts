@@ -59,10 +59,11 @@ export async function changePassword(_: FormState, form: FormData): Promise<Form
   // New hash and a new session version: every other device is signed out, this one gets a fresh session.
   await db
     .update(schema.users)
-    .set({ passwordHash: await hashPassword(next), sessionVersion: sql`${schema.users.sessionVersion} + 1` })
+    .set({ passwordHash: await hashPassword(next), mustChangePassword: false, sessionVersion: sql`${schema.users.sessionVersion} + 1` })
     .where(eq(schema.users.id, user.id));
   const [row] = await db.select({ v: schema.users.sessionVersion }).from(schema.users).where(eq(schema.users.id, user.id));
   await createSession(user.id, row.v);
+  revalidatePath("/", "layout");
   return { ok: "Password changed. Other devices have been signed out." };
 }
 
