@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { ButtonLink, Card } from "@/components/ui";
 import { lifetimeDealAvailable, lifetimeSold } from "@/lib/billing";
 import { PLANS, billingEnabled, lifetimeDealLimit } from "@/lib/plans";
@@ -11,6 +12,9 @@ export const metadata: Metadata = {
 };
 
 export default async function PricingPage() {
+  // Render per request: the page reads the database (lifetime deals sold) and the billing env,
+  // neither of which is available or final at build time.
+  await connection();
   if (!billingEnabled()) notFound();
   const lifetime = await lifetimeDealAvailable();
   const left = lifetimeDealLimit() - (await lifetimeSold());
