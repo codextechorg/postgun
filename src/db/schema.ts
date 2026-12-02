@@ -11,6 +11,8 @@ import {
   index,
   uniqueIndex,
   customType,
+  decimal,
+  primaryKey,
 } from "drizzle-orm/mysql-core";
 import { sql } from "drizzle-orm";
 
@@ -36,8 +38,83 @@ export const users = mysqlTable("users", {
   name: varchar("name", { length: 120 }).notNull(),
   email: varchar("email", { length: 255 }).notNull().unique(),
   passwordHash: varchar("password_hash", { length: 100 }).notNull(),
+  role: mysqlEnum("role", ["user", "admin"]).notNull().default("user"),
+  // Billing (only used when PAYPAL_CLIENT_ID is set; self-hosted installs ignore all of these).
+  plan: mysqlEnum("plan", ["free", "pro"]).notNull().default("free"),
+  planSource: mysqlEnum("plan_source", ["subscription", "lifetime", "admin"]),
+  // Paid-through date after a cancellation, or the end of an admin-granted plan. Null = no expiry.
+  planExpiresAt: datetime("plan_expires_at"),
+  // Admin override of the monthly email limit.
+  customMonthlyLimit: int("custom_monthly_limit"),
+  suspendedAt: datetime("suspended_at"),
+  suspendedReason: varchar("suspended_reason", { length: 255 }),
+  lastLoginAt: datetime("last_login_at"),
+  lastSeenAt: datetime("last_seen_at"),
   createdAt: createdAt(),
 });
+
+// Emails sent per user per calendar month (UTC). A ledger: incremented as mail goes out,
+// never recomputed from campaigns, so deleting a campaign can't reset the quota.
+export const userUsage = mysqlTable(
+  "user_usage",
+  {
+    userId: varchar("user_id", { length: 36 }).notNull(),
+    period: varchar("period", { length: 7 }).notNull(),
+    emailsSent: int("emails_sent").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.period] })],
+);
+
+export const subscriptions = mysqlTable(
+  "subscriptions",
+  {
+    id: id(),
+    userId: varchar("user_id", { length: 36 }).notNull(),
+    paypalSubscriptionId: varchar("paypal_subscription_id", { length: 64 }).notNull(),
+    status: varchar("status", { length: 32 }).notNull(),
+    nextBillingAt: datetime("next_billing_at"),
+    createdAt: createdAt(),
+    updatedAt: datetime("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`).$onUpdate(() => new Date()),
+  },
+  (t) => [uniqueIndex("sub_paypal_uq").on(t.paypalSubscriptionId), index("sub_user_idx").on(t.userId)],
+);
+
+export const payments = mysqlTable(
+  "payments",
+  {
+    id: id(),
+    userId: varchar("user_id", { length: 36 }).notNull(),
+    kind: mysqlEnum("kind", ["subscription", "lifetime"]).notNull(),
+    paypalSubscriptionId: varchar("paypal_subscription_id", { length: 64 }),
+    paypalOrderId: varchar("paypal_order_id", { length: 64 }),
+    // PayPal sale id (subscriptions) or capture id (lifetime orders).
+    paypalPaymentId: varchar("paypal_payment_id", { length: 64 }).notNull(),
+    amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+    currency: varchar("currency", { length: 3 }).notNull(),
+    refundedAt: datetime("refunded_at"),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("pay_paypal_uq").on(t.paypalPaymentId), index("pay_user_idx").on(t.userId)],
+);
+
+export const paypalEvents = mysqlTable("paypal_events", {
+  eventId: varchar("event_id", { length: 64 }).primaryKey(),
+  type: varchar("type", { length: 64 }).notNull(),
+  receivedAt: datetime("received_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+});
+
+export const adminActions = mysqlTable(
+  "admin_actions",
+  {
+    id: bigint("id", { mode: "number", unsigned: true }).autoincrement().primaryKey(),
+    adminId: varchar("admin_id", { length: 36 }).notNull(),
+    targetUserId: varchar("target_user_id", { length: 36 }),
+    action: varchar("action", { length: 48 }).notNull(),
+    detail: text("detail"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("aa_target_idx").on(t.targetUserId)],
+);
 
 export const mailgunAccounts = mysqlTable(
   "mailgun_accounts",
@@ -183,3 +260,4 @@ export type List = typeof lists.$inferSelect;
 export type Campaign = typeof campaigns.$inferSelect;
 export type CampaignFile = typeof campaignFiles.$inferSelect;
 export type CampaignRecipient = typeof campaignRecipients.$inferSelect;
+export type Payment = typeof payments.$inferSelect;

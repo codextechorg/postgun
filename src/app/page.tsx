@@ -7,6 +7,7 @@ import { MadeBy } from "@/components/made-by";
 import { site, siteUrl } from "@/lib/site";
 import { Logo } from "@/components/logo";
 import { MergeDemo } from "./merge-demo";
+import { LegalLinks } from "@/components/legal-links";
 import { JsonLd } from "@/components/json-ld";
 import { ButtonLink } from "@/components/ui";
 
@@ -70,7 +71,10 @@ export default async function Home() {
       applicationCategory: "BusinessApplication",
       applicationSubCategory: "Email marketing",
       operatingSystem: "Web",
-      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      offers: [
+        { "@type": "Offer", name: "Free", price: "0", priceCurrency: "USD" },
+        { "@type": "Offer", name: "Pro (monthly)", price: "12", priceCurrency: "USD" },
+      ],
       publisher: { "@type": "Organization", name: publisher.name, url: publisher.url },
       featureList: [
         "Sends through your own Mailgun account (US or EU region)",
@@ -191,6 +195,9 @@ export default async function Home() {
             <Link href="/login" className="hover:text-white">Sign in</Link>
             <Link href="/register" className="hover:text-white">Create account</Link>
           </nav>
+        </div>
+        <div className="mx-auto max-w-6xl px-4 pb-8 sm:px-6">
+          <LegalLinks />
         </div>
       </footer>
     </div>

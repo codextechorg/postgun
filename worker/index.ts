@@ -26,6 +26,7 @@ async function claim(): Promise<{ id: string; token: string } | null> {
   const [res] = (await db.execute(sql`
     UPDATE campaigns SET locked_by = ${token}, locked_at = UTC_TIMESTAMP()
     WHERE status IN ('queued', 'sending')
+      AND user_id NOT IN (SELECT id FROM users WHERE suspended_at IS NOT NULL)
       AND (locked_at IS NULL OR locked_at < UTC_TIMESTAMP() - INTERVAL ${LOCK_TTL_SECONDS} SECOND)
     ORDER BY created_at
     LIMIT 1`)) as unknown as [{ affectedRows: number }];
