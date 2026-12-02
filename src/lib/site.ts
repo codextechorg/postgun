@@ -1,3 +1,8 @@
+import { version } from "../../package.json";
+
+// Shown in the footer and linked to /changelog. Bump it with `npm version <x.y.z> --no-git-tag-version`.
+export const appVersion = version;
+
 // Public URL of the app. Read at request time: Docker builds don't have APP_URL.
 // Coolify's SERVICE_FQDN_* can be a bare host, so default the scheme to https.
 export const siteUrl = () => {
