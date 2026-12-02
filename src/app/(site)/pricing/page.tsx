@@ -22,7 +22,7 @@ export default async function PricingPage() {
     <>
       <h1 className="font-wide text-[2rem] leading-[1.05] font-extrabold sm:text-[2.75rem]">Pricing</h1>
       <p className="mt-3 max-w-2xl text-muted">
-        You pay Mailgun for the emails themselves. Postgun is the tool on top. It&apos;s open source, so you can also self-host it for free with no limits.
+        You pay Mailgun for the emails themselves. Postgun is the tool on top. Its source code is public, so you can also self-host it for free with no limits.
       </p>
       <div className="mt-10 grid gap-4 md:grid-cols-2">
         <Card className="p-6">
