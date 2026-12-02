@@ -17,6 +17,8 @@ async function handle(type: string, r: any) {
     case "BILLING.SUBSCRIPTION.ACTIVATED":
     case "BILLING.SUBSCRIPTION.UPDATED":
     case "BILLING.SUBSCRIPTION.RE-ACTIVATED":
+      // Ignore subscriptions on any plan other than ours (the PayPal account may sell other things).
+      if (r.plan_id !== process.env.PAYPAL_PLAN_PRO) break;
       if (r.status === "ACTIVE" || type !== "BILLING.SUBSCRIPTION.UPDATED") await applySubscription(r);
       break;
     case "BILLING.SUBSCRIPTION.CANCELLED":
@@ -58,9 +60,11 @@ async function handle(type: string, r: any) {
       });
       break;
     }
+    case "PAYMENT.CAPTURE.REVERSED":
     case "PAYMENT.CAPTURE.REFUNDED": {
       const up = (r.links as { rel: string; href: string }[] | undefined)?.find((l) => l.rel === "up")?.href;
-      const captureId = up?.split("/captures/")[1];
+      // REFUNDED carries the refund (capture is in the "up" link); REVERSED carries the capture itself.
+      const captureId = type === "PAYMENT.CAPTURE.REVERSED" ? (r.id as string | undefined) : up?.split("/captures/")[1];
       if (captureId) await recordLifetimeRefund(captureId);
       break;
     }
