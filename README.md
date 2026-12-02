@@ -4,7 +4,6 @@ Open source (AGPL-3.0) mass email campaigns through your own Mailgun account. Se
 or use the hosted version at [postgun.codextech.org](https://postgun.codextech.org) (free plan, Pro plan).
 
 Multi-user platform for designing and sending mass email campaigns through each user's own Mailgun account.
-It is the web version of the `send.py` scripts (Normal / File / Certificates / Structured mass senders).
 
 ## Features
 
