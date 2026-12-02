@@ -38,6 +38,8 @@ export const users = mysqlTable("users", {
   name: varchar("name", { length: 120 }).notNull(),
   email: varchar("email", { length: 255 }).notNull().unique(),
   passwordHash: varchar("password_hash", { length: 100 }).notNull(),
+  // Embedded in the session JWT. Bumping it signs the user out everywhere (password change, suspension).
+  sessionVersion: int("session_version").notNull().default(0),
   role: mysqlEnum("role", ["user", "admin"]).notNull().default("user"),
   // Billing (only used when PAYPAL_CLIENT_ID is set; self-hosted installs ignore all of these).
   plan: mysqlEnum("plan", ["free", "pro"]).notNull().default("free"),
@@ -52,6 +54,18 @@ export const users = mysqlTable("users", {
   lastSeenAt: datetime("last_seen_at"),
   createdAt: createdAt(),
 });
+
+// Failed sign-in (and sign-up) attempts per key, e.g. "login:email:a@b.co" or "login:ip:1.2.3.4".
+// One row per key and fixed window; old rows are pruned opportunistically.
+export const authAttempts = mysqlTable(
+  "auth_attempts",
+  {
+    key: varchar("attempt_key", { length: 320 }).notNull(),
+    windowStart: datetime("window_start").notNull(),
+    count: int("count").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.key, t.windowStart] })],
+);
 
 // Emails sent per user per calendar month (UTC). A ledger: incremented as mail goes out,
 // never recomputed from campaigns, so deleting a campaign can't reset the quota.

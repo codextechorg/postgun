@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { jwtVerify } from "jose";
 
 // Optimistic check only: real authorization happens in the data access layer.
-const PROTECTED = ["/dashboard", "/connections", "/lists", "/campaigns", "/suppressions", "/billing", "/admin"];
+const PROTECTED = ["/dashboard", "/connections", "/lists", "/campaigns", "/suppressions", "/billing", "/admin", "/account"];
 
 async function validSession(token: string | undefined) {
   if (!token) return false;

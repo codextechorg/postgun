@@ -1,6 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@/db";
 import { requireAdmin } from "@/lib/auth";
@@ -55,7 +55,11 @@ export async function suspendUser(_: FormState, form: FormData): Promise<FormSta
   if (!target) return { error: "User not found" };
   if (target.role === "admin") return { error: "Revoke admin first (npm run admin:revoke)" };
 
-  await db.update(schema.users).set({ suspendedAt: new Date(), suspendedReason: reason || null }).where(eq(schema.users.id, userId));
+  // Bumping sessionVersion also revokes their sessions, so unsuspending later doesn't revive them.
+  await db
+    .update(schema.users)
+    .set({ suspendedAt: new Date(), suspendedReason: reason || null, sessionVersion: sql`${schema.users.sessionVersion} + 1` })
+    .where(eq(schema.users.id, userId));
   // Stop anything of theirs that is queued or sending. The worker also refuses suspended users.
   await db
     .update(schema.campaigns)

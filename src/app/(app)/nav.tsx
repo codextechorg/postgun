@@ -13,7 +13,7 @@ const baseItems = [
 
 export function Nav({ billing = false, admin = false }: { billing?: boolean; admin?: boolean }) {
   const pathname = usePathname();
-  const items = [...baseItems, ...(billing ? [{ href: "/billing", label: "Billing" }] : []), ...(admin ? [{ href: "/admin", label: "Admin" }] : [])];
+  const items = [...baseItems, ...(billing ? [{ href: "/billing", label: "Billing" }] : []), ...(admin ? [{ href: "/admin", label: "Admin" }] : []), { href: "/account", label: "Account" }];
   return (
     <nav className="-mx-1 flex gap-1 overflow-x-auto md:mx-0 md:flex-col">
       {items.map((item) => {

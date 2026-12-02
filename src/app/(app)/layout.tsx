@@ -43,7 +43,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
             {initials}
           </span>
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold">{user.name}</p>
+            <Link href="/account" className="block truncate text-sm font-semibold hover:underline">{user.name}</Link>
             <p className="truncate text-xs text-white/60">{user.email}</p>
             <form action={logout}>
               <button className="mt-1 text-xs font-semibold text-white/60 hover:text-white">Sign out</button>
