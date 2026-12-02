@@ -9,8 +9,8 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [state, action] = useActionState<AuthState, FormData>(mode === "login" ? login : register, undefined);
   const isLogin = mode === "login";
   return (
-    <Card className="overflow-hidden">
-      <div className="airmail h-1.5" aria-hidden />
+    <Card className="rise overflow-hidden">
+      <div className="airmail h-1.5 origin-left transition-[scale] duration-700 ease-(--ease-out) starting:scale-x-0" aria-hidden />
       <div className="p-6 sm:p-8">
       <h1 className="font-wide text-2xl font-extrabold">{isLogin ? "Sign in" : "Create your account"}</h1>
       <p className="mt-1 text-sm text-muted">

@@ -11,7 +11,14 @@ export function UsageMeter({ used, limit, resets, className }: { used: number; l
         <span className="text-xs text-muted">Resets {resets}</span>
       </div>
       <div className="h-2 overflow-hidden rounded-full bg-well" role="progressbar" aria-valuenow={used} aria-valuemax={limit}>
-        <div className={cx("h-full rounded-full", pct >= 90 ? "bg-stamp-600" : "bg-brand-500")} style={{ width: `${pct}%` }} />
+        {/* Fills from empty on first paint via @starting-style; no JS needed. */}
+        <div
+          className={cx(
+            "h-full origin-left rounded-full transition-[scale,width] duration-1000 ease-(--ease-out) starting:scale-x-0",
+            pct >= 90 ? "bg-stamp-600" : "bg-brand-500",
+          )}
+          style={{ width: `${pct}%` }}
+        />
       </div>
     </div>
   );

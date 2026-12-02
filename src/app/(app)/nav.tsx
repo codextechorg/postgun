@@ -1,7 +1,9 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useRef } from "react";
 import { cx } from "@/components/ui";
+import { useSlidingIndicator } from "@/components/motion";
 
 const baseItems = [
   { href: "/dashboard", label: "Overview" },
@@ -14,8 +16,16 @@ const baseItems = [
 export function Nav({ billing = false, admin = false }: { billing?: boolean; admin?: boolean }) {
   const pathname = usePathname();
   const items = [...baseItems, ...(billing ? [{ href: "/billing", label: "Billing" }] : []), ...(admin ? [{ href: "/admin", label: "Admin" }] : []), { href: "/account", label: "Account" }];
+  const navRef = useRef<HTMLElement>(null);
+  // One highlight that glides to the current page rather than each item toggling its own background.
+  const indicator = useSlidingIndicator(navRef, '[aria-current="page"]', [pathname, items.length]);
   return (
-    <nav className="-mx-1 flex gap-1 overflow-x-auto md:mx-0 md:flex-col">
+    <nav ref={navRef} className="relative -mx-1 flex gap-1 overflow-x-auto md:mx-0 md:flex-col">
+      <span
+        aria-hidden
+        style={indicator}
+        className="pointer-events-none absolute top-0 left-0 rounded-lg bg-white/10 transition-[transform,width,height,opacity] duration-500 ease-(--ease-out) md:before:absolute md:before:inset-y-2 md:before:left-0 md:before:w-[3px] md:before:rounded-full md:before:bg-[#8fa3ff]"
+      />
       {items.map((item) => {
         const active = pathname === item.href || pathname.startsWith(item.href + "/");
         return (
@@ -24,11 +34,14 @@ export function Nav({ billing = false, admin = false }: { billing?: boolean; adm
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cx(
-              "relative rounded-lg px-3 py-2 text-sm whitespace-nowrap transition-colors focus-visible:outline-white",
-              "md:before:absolute md:before:inset-y-2 md:before:left-0 md:before:w-[3px] md:before:rounded-full",
+              "relative rounded-lg px-3 py-2 text-sm whitespace-nowrap transition-[color,background-color,translate] duration-200 focus-visible:outline-white",
               active
-                ? "bg-white/10 font-semibold text-white md:before:bg-[#8fa3ff]"
-                : "font-medium text-white/65 hover:bg-white/[0.06] hover:text-white",
+                ? cx(
+                    "font-semibold text-white",
+                    // Until the gliding indicator has measured (first paint, before hydration) the item highlights itself.
+                    indicator.opacity !== 1 && "bg-white/10 md:before:absolute md:before:inset-y-2 md:before:left-0 md:before:w-[3px] md:before:rounded-full md:before:bg-[#8fa3ff]",
+                  )
+                : "font-medium text-white/65 hover:bg-white/[0.06] hover:text-white md:hover:translate-x-0.5",
             )}
           >
             {item.label}
