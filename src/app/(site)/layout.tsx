@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LegalLinks } from "@/components/legal-links";
 import { Logo } from "@/components/logo";
 import { ButtonLink } from "@/components/ui";
 import { comparisons, publisher, useCases } from "@/lib/marketing";
@@ -49,6 +50,9 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
               It sends through your Mailgun account, so you keep your domain, your keys and your sending reputation.
             </p>
           </div>
+        </div>
+        <div className="mx-auto max-w-6xl px-4 pb-8 sm:px-6">
+          <LegalLinks />
         </div>
       </footer>
     </div>

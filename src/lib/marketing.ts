@@ -7,7 +7,7 @@ export const publisher = { name: "Codex Tech", url: "https://www.codextech.org" 
 
 // One-sentence definition reused in llms.txt and structured data so every source says the same thing.
 export const definition =
-  "Postgun (postgun.codextech.org) is a free web app by Codex Tech for sending mass email campaigns through your own Mailgun account, with CSV/Excel import, merge tags, a drag-and-drop designer and a different file attachment for each recipient.";
+  "Postgun (postgun.codextech.org) is an open-source web app by Codex Tech (free plan, free to self-host) for sending mass email campaigns through your own Mailgun account, with CSV/Excel import, merge tags, a drag-and-drop designer and a different file attachment for each recipient.";
 
 export type Comparison = {
   slug: string;
@@ -27,7 +27,7 @@ export const comparisons: Comparison[] = [
     summary:
       "Sendy is a self-hosted newsletter app you install on your own PHP server, and it sends through Amazon SES. Postgun is a hosted web app that sends through your own Mailgun account, so there is nothing to install and no SES account to set up.",
     rows: [
-      ["Price", "Free", "One-time paid licence, plus your own server"],
+      ["Price", "Free plan, Pro $12/month or $99 lifetime (free to self-host)", "One-time paid licence, plus your own server"],
       ["Sending provider", "Your Mailgun account (US or EU)", "Amazon SES"],
       ["Hosting", "Hosted, nothing to install", "Self-hosted on your PHP/MySQL server"],
       ["A different file per recipient", "Yes, matched by filename pattern", "Not built in"],
@@ -54,7 +54,7 @@ export const comparisons: Comparison[] = [
     summary:
       "listmonk is a free, open-source newsletter manager you self-host (a Go binary with PostgreSQL) and connect to any SMTP server, Mailgun included. Postgun is hosted and talks to the Mailgun API directly, and it can attach a different file to every recipient.",
     rows: [
-      ["Price", "Free", "Free and open source"],
+      ["Price", "Free plan, Pro $12/month or $99 lifetime (free to self-host)", "Free and open source"],
       ["Hosting", "Hosted, nothing to install", "Self-hosted (binary or Docker, PostgreSQL)"],
       ["Mailgun connection", "Native Mailgun API, US or EU region", "SMTP relay"],
       ["A different file per recipient", "Yes, matched by filename pattern", "Not built in"],
@@ -81,7 +81,7 @@ export const comparisons: Comparison[] = [
     summary:
       "Mailchimp is an all-in-one marketing platform that sends from its own infrastructure and prices plans by audience size. Postgun is free and sends through your own Mailgun account, so you pay Mailgun's sending rates and keep your domain's reputation.",
     rows: [
-      ["Price", "Free (you pay Mailgun for sending)", "Plans priced by contact count and features"],
+      ["Price", "Free plan, Pro $12/month or $99 lifetime (you also pay Mailgun for sending)", "Plans priced by contact count and features"],
       ["Sending infrastructure", "Your Mailgun account and domain", "Mailchimp's own servers"],
       ["File attachments", "Shared files or a different file per recipient", "Not supported, links only"],
       ["List import", "CSV, Excel (.xlsx), text", "CSV, integrations"],
@@ -106,7 +106,7 @@ export const comparisons: Comparison[] = [
     summary:
       "Mailcoach is a paid email marketing tool by Spatie, available hosted or self-hosted on Laravel, that sends through your own provider such as Mailgun, SES or Postmark. Postgun focuses on Mailgun only, is free, and can attach a different file to each recipient.",
     rows: [
-      ["Price", "Free", "Paid plans"],
+      ["Price", "Free plan, Pro $12/month or $99 lifetime (free to self-host)", "Paid plans"],
       ["Sending provider", "Mailgun (US or EU)", "Several providers, Mailgun included"],
       ["Hosting", "Hosted", "Hosted or self-hosted (Laravel)"],
       ["A different file per recipient", "Yes, matched by filename pattern", "Not built in"],

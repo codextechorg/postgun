@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cx } from "@/components/ui";
 
-const items = [
+const baseItems = [
   { href: "/dashboard", label: "Overview" },
   { href: "/campaigns", label: "Campaigns" },
   { href: "/lists", label: "Lists" },
@@ -11,8 +11,9 @@ const items = [
   { href: "/connections", label: "Mailgun" },
 ];
 
-export function Nav() {
+export function Nav({ billing = false, admin = false }: { billing?: boolean; admin?: boolean }) {
   const pathname = usePathname();
+  const items = [...baseItems, ...(billing ? [{ href: "/billing", label: "Billing" }] : []), ...(admin ? [{ href: "/admin", label: "Admin" }] : [])];
   return (
     <nav className="-mx-1 flex gap-1 overflow-x-auto md:mx-0 md:flex-col">
       {items.map((item) => {

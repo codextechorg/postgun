@@ -1,9 +1,10 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { and, eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@/db";
 import { requireUser } from "@/lib/auth";
+import { billingEnabled, effectivePlan } from "@/lib/plans";
 import { encrypt } from "@/lib/crypto";
 import { verifyDomain } from "@/lib/mailgun";
 import { credentials, syncSuppressions } from "@/lib/sender";
@@ -32,6 +33,18 @@ export async function addConnection(_: FormState, form: FormData): Promise<FormS
   const parsed = connectionSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const { label, domain, region, apiKey, fromName, fromLocal } = parsed.data;
+
+  // Free plans can't be multiplied: refuse a domain another free account already uses.
+  if (billingEnabled()) {
+    const others = await db
+      .select({ id: schema.users.id, plan: schema.users.plan, planExpiresAt: schema.users.planExpiresAt })
+      .from(schema.mailgunAccounts)
+      .innerJoin(schema.users, eq(schema.users.id, schema.mailgunAccounts.userId))
+      .where(and(eq(schema.mailgunAccounts.domain, domain), ne(schema.mailgunAccounts.userId, user.id)));
+    if (others.some((o) => effectivePlan({ ...o, customMonthlyLimit: null }) === "free")) {
+      return { error: "This domain is already connected to another account." };
+    }
+  }
 
   try {
     await verifyDomain({ apiKey, domain, region });
