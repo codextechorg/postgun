@@ -98,7 +98,8 @@ to `admin_actions`.
 Used by postgun.codextech.org. Free plan: 2,000 emails a month. Pro: 50,000 emails a month plus per-recipient
 attachments and sender address rotation, monthly (PayPal Subscriptions) or a limited lifetime deal (PayPal Orders).
 Limits are counted in a ledger (`user_usage`) that the worker reserves from before each send, so parallel campaigns
-can't overshoot.
+can't overshoot. Buyers pay through PayPal's buttons on the Billing page (PayPal Web SDK v6) without leaving the app;
+if the PayPal script is blocked, the page falls back to a redirect to PayPal.
 
 1. Create a REST app at developer.paypal.com (sandbox first). Set `PAYPAL_ENV`, `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`.
 2. `npm run paypal:setup` creates the Pro product and monthly plan and prints `PAYPAL_PLAN_PRO`.
