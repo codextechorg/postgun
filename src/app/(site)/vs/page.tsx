@@ -3,9 +3,9 @@ import Link from "next/link";
 import { comparisons } from "@/lib/marketing";
 import { ogImage } from "@/lib/site";
 
-const title = "Postgun alternatives and comparisons: Sendy, listmonk, Mailchimp, Mailcoach";
-const description =
-  "How Postgun compares with Sendy, listmonk, Mailchimp and Mailcoach for sending mass email through your own Mailgun account.";
+const names = comparisons.map((c) => c.name);
+const title = `Postgun alternatives and comparisons: ${names.join(", ")}`;
+const description = `How Postgun compares with ${names.slice(0, -1).join(", ")} and ${names.at(-1)} for sending mass email through your own Mailgun account.`;
 
 export const metadata: Metadata = {
   title: { absolute: title },

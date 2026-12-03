@@ -7,7 +7,7 @@ export const publisher = { name: "CodeX Technologies", url: "https://codextech.o
 
 // One-sentence definition reused in llms.txt and structured data so every source says the same thing.
 export const definition =
-  `Postgun (postgun.codextech.org) is an open-source web app by ${publisher.name} (free plan, free to self-host) for sending mass email campaigns through your own Mailgun account, with CSV/Excel import, merge tags, a drag-and-drop designer and a different file attachment for each recipient.`;
+  `Postgun (postgun.codextech.org) is an open-source web app by ${publisher.name}, with a free plan, for sending mass email campaigns through your own Mailgun account, with CSV/Excel import, merge tags, a drag-and-drop designer and a different file attachment for each recipient.`;
 
 export type Comparison = {
   slug: string;
@@ -17,6 +17,8 @@ export type Comparison = {
   rows: [feature: string, postgun: string, them: string][];
   chooseThem: string[];
   choosePostgun: string[];
+  /** When this entry was last checked, if later than the shared `reviewed` date. */
+  reviewed?: string;
 };
 
 export const comparisons: Comparison[] = [
@@ -27,7 +29,7 @@ export const comparisons: Comparison[] = [
     summary:
       "Sendy is a self-hosted newsletter app you install on your own PHP server, and it sends through Amazon SES. Postgun is a hosted web app that sends through your own Mailgun account, so there is nothing to install and no SES account to set up.",
     rows: [
-      ["Price", "Free plan, Pro $12/month or $99 lifetime (free to self-host)", "One-time paid licence, plus your own server"],
+      ["Price", "Free plan, Pro $12/month or $99 lifetime", "One-time paid licence, plus your own server"],
       ["Sending provider", "Your Mailgun account (US or EU)", "Amazon SES"],
       ["Hosting", "Hosted, nothing to install", "Self-hosted on your PHP/MySQL server"],
       ["A different file per recipient", "Yes, matched by filename pattern", "Not built in"],
@@ -54,7 +56,7 @@ export const comparisons: Comparison[] = [
     summary:
       "listmonk is a free, open-source newsletter manager you self-host (a Go binary with PostgreSQL) and connect to any SMTP server, Mailgun included. Postgun is hosted and talks to the Mailgun API directly, and it can attach a different file to every recipient.",
     rows: [
-      ["Price", "Free plan, Pro $12/month or $99 lifetime (free to self-host)", "Free and open source"],
+      ["Price", "Free plan, Pro $12/month or $99 lifetime", "Free and open source"],
       ["Hosting", "Hosted, nothing to install", "Self-hosted (binary or Docker, PostgreSQL)"],
       ["Mailgun connection", "Native Mailgun API, US or EU region", "SMTP relay"],
       ["A different file per recipient", "Yes, matched by filename pattern", "Not built in"],
@@ -106,7 +108,7 @@ export const comparisons: Comparison[] = [
     summary:
       "Mailcoach is a paid email marketing tool by Spatie, available hosted or self-hosted on Laravel, that sends through your own provider such as Mailgun, SES or Postmark. Postgun focuses on Mailgun only, is free, and can attach a different file to each recipient.",
     rows: [
-      ["Price", "Free plan, Pro $12/month or $99 lifetime (free to self-host)", "Paid plans"],
+      ["Price", "Free plan, Pro $12/month or $99 lifetime", "Paid plans"],
       ["Sending provider", "Mailgun (US or EU)", "Several providers, Mailgun included"],
       ["Hosting", "Hosted", "Hosted or self-hosted (Laravel)"],
       ["A different file per recipient", "Yes, matched by filename pattern", "Not built in"],
@@ -120,6 +122,62 @@ export const comparisons: Comparison[] = [
     ],
     choosePostgun: [
       "You use Mailgun and want a free tool to send campaigns through it.",
+      "Recipients need personal attachments.",
+    ],
+  },
+  {
+    slug: "plunk",
+    reviewed: "December 2026",
+    name: "Plunk",
+    title: "Postgun vs Plunk: email campaigns through Mailgun instead of Amazon SES",
+    summary:
+      "Plunk is an open-source email platform for developers that combines a transactional email API, campaigns and automation workflows, and delivers everything through Amazon SES, either on its cloud or self-hosted with Docker. Postgun sends campaigns through your own Mailgun account, imports lists straight from a spreadsheet and can attach a different file to every recipient.",
+    rows: [
+      ["Price", "Free plan, Pro $12/month or $99 lifetime", "Pay per email on the cloud, or free to self-host"],
+      ["Sending provider", "Your Mailgun account (US or EU)", "Amazon SES"],
+      ["Hosting", "Hosted, nothing to install", "Cloud, or self-hosted with Docker"],
+      ["A different file per recipient", "Yes, matched by filename pattern", "Not built into campaigns"],
+      ["List import", "CSV, Excel (.xlsx), text, every column becomes a merge tag", "Contacts added through the API or dashboard"],
+      ["Transactional email API", "No, campaigns only", "Yes"],
+      ["Automation workflows", "No", "Yes"],
+      ["Sender address rotation", "Yes, every 100 recipients", "No"],
+    ],
+    chooseThem: [
+      "You are a developer and want transactional email, campaigns and automations behind one API.",
+      "You already use Amazon SES.",
+      "You need event-triggered emails, such as onboarding sequences.",
+    ],
+    choosePostgun: [
+      "Your sending domain is already set up in Mailgun.",
+      "Your lists live in spreadsheets and you want to send without writing code.",
+      "Each recipient needs their own attachment, such as a certificate, invoice or ticket.",
+    ],
+  },
+  {
+    slug: "phplist",
+    reviewed: "December 2026",
+    name: "phpList",
+    title: "Postgun vs phpList: Mailgun campaigns without running a PHP server",
+    summary:
+      "phpList is a long-running open-source newsletter manager written in PHP. You install it on your own PHP and MySQL server, or use its paid hosted service, and connect it to an SMTP provider such as Mailgun. Postgun is hosted, talks to the Mailgun API directly and can attach a different file to every recipient.",
+    rows: [
+      ["Price", "Free plan, Pro $12/month or $99 lifetime", "Free to self-host, paid hosted plans"],
+      ["Hosting", "Hosted, nothing to install", "Self-hosted on PHP and MySQL, or phpList Hosted"],
+      ["Mailgun connection", "Native Mailgun API, US or EU region", "SMTP relay you configure"],
+      ["A different file per recipient", "Yes, matched by filename pattern", "Not built in, one set of attachments per campaign"],
+      ["List import", "CSV, Excel (.xlsx), text", "CSV or pasted addresses"],
+      ["Mailgun bounces and complaints", "Imported automatically before every send", "Bounce mailbox processing you configure"],
+      ["Subscription forms and double opt-in", "No", "Yes"],
+      ["Sender address rotation", "Yes, every 100 recipients", "No"],
+    ],
+    chooseThem: [
+      "You run an ongoing newsletter with public sign-up forms and subscriber preferences.",
+      "You want a mature tool with many plugins and years of community answers.",
+      "You already maintain a PHP and MySQL server.",
+    ],
+    choosePostgun: [
+      "You don't want to install, secure and update a PHP application for sending campaigns.",
+      "You want Mailgun bounces and complaints handled without setting up a bounce mailbox.",
       "Recipients need personal attachments.",
     ],
   },

@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { getUser } from "@/lib/auth";
 import { definition, publisher } from "@/lib/marketing";
 import { MadeBy } from "@/components/made-by";
-import { site, siteUrl } from "@/lib/site";
+import { site, siteUrl, sourceUrl } from "@/lib/site";
+import { PLANS } from "@/lib/plans";
 import { Logo } from "@/components/logo";
 import { MergeDemo } from "./merge-demo";
 import { LegalLinks } from "@/components/legal-links";
@@ -61,19 +62,26 @@ const faqs = [
 export default async function Home() {
   if (await getUser()) redirect("/dashboard");
   const url = siteUrl();
+  const repo = sourceUrl();
+  const license = "https://www.gnu.org/licenses/agpl-3.0.html";
   const jsonLd = [
     {
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
+      "@id": `${url}/#app`,
       name: site.name,
       url,
       description: definition,
+      // Ties this Postgun to its repo, apart from the unrelated django-postgun package and PostGun social tool.
+      sameAs: [repo],
+      license,
       applicationCategory: "BusinessApplication",
       applicationSubCategory: "Email marketing",
       operatingSystem: "Web",
       offers: [
         { "@type": "Offer", name: "Free", price: "0", priceCurrency: "USD" },
-        { "@type": "Offer", name: "Pro (monthly)", price: "12", priceCurrency: "USD" },
+        { "@type": "Offer", name: "Pro (monthly)", price: String(PLANS.pro.priceMonthlyUsd), priceCurrency: "USD" },
+        { "@type": "Offer", name: "Pro (lifetime)", price: String(PLANS.pro.priceLifetimeUsd), priceCurrency: "USD" },
       ],
       publisher: { "@type": "Organization", name: publisher.name, url: publisher.url },
       featureList: [
@@ -85,7 +93,22 @@ export default async function Home() {
         "Sender address rotation",
       ],
     },
-    { "@context": "https://schema.org", "@type": "Organization", name: publisher.name, url: publisher.url },
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareSourceCode",
+      name: site.name,
+      codeRepository: repo,
+      license,
+      programmingLanguage: "TypeScript",
+      targetProduct: { "@id": `${url}/#app` },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      name: publisher.name,
+      url: publisher.url,
+      sameAs: ["https://github.com/codextechorg"],
+    },
     {
       "@context": "https://schema.org",
       "@type": "FAQPage",
