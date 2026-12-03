@@ -1,8 +1,9 @@
 // Not "server-only": scripts/paypal-setup.ts imports it under tsx. Never import this from a client component.
 
 // Minimal PayPal REST client (Subscriptions for monthly Pro, Orders v2 for the lifetime deal).
-// Everything runs server-side: we create a payment, send the buyer to PayPal's approve link,
-// then verify the result with PayPal on return and again through signed webhooks.
+// The server creates every payment. The buyer approves it through the PayPal buttons (by id) or, as a
+// fallback, on PayPal's approve page (by link); either way we verify the result with PayPal afterwards
+// and again through signed webhooks.
 
 const base = () =>
   process.env.PAYPAL_ENV === "live" ? "https://api-m.paypal.com" : "https://api-m.sandbox.paypal.com";
@@ -60,9 +61,7 @@ export async function createSubscription(opts: { planId: string; userId: string;
       },
     },
   });
-  const approve = link(sub, "approve");
-  if (!approve) throw new Error("PayPal did not return an approval link");
-  return approve;
+  return { id: sub.id as string, approveUrl: link(sub, "approve") };
 }
 
 export const getSubscription = (id: string) => api(`/v1/billing/subscriptions/${encodeURIComponent(id)}`);
@@ -95,9 +94,7 @@ export async function createOrder(opts: { amountUsd: number; userId: string; des
       },
     },
   });
-  const approve = link(order, "payer-action", "approve");
-  if (!approve) throw new Error("PayPal did not return an approval link");
-  return approve;
+  return { id: order.id as string, approveUrl: link(order, "payer-action", "approve") };
 }
 
 export const getOrder = (id: string) => api(`/v2/checkout/orders/${encodeURIComponent(id)}`);

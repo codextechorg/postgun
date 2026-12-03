@@ -10,6 +10,7 @@ import { ConfirmButton } from "@/components/confirm-button";
 import { SubmitButton } from "@/components/submit-button";
 import { UsageMeter } from "@/components/usage-meter";
 import { buyLifetime, cancelMonthly, subscribeMonthly } from "./actions";
+import { PayPalButtons } from "./paypal-buttons";
 
 export const metadata = { title: "Billing" };
 
@@ -35,6 +36,23 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
   const cancelling = plan === "pro" && user.planSource === "subscription" && user.planExpiresAt;
   // Time-limited admin grants (launch grace period) can be converted into a real purchase at any time.
   const canBuy = plan === "free" || Boolean(cancelling) || (user.planSource === "admin" && Boolean(user.planExpiresAt));
+  // The client ID is public by design (PayPal loads it in the browser); the secret never leaves the server.
+  const paypal = { clientId: process.env.PAYPAL_CLIENT_ID!, env: process.env.PAYPAL_ENV === "live" ? ("live" as const) : ("sandbox" as const) };
+  // Redirect checkout forms, shown only when the PayPal buttons can't load.
+  const monthlyFallback = (
+    <form action={subscribeMonthly}>
+      <SubmitButton className="w-full text-center whitespace-normal!" pendingText="Redirecting to PayPal…">
+        Subscribe with PayPal
+      </SubmitButton>
+    </form>
+  );
+  const lifetimeFallback = (variant?: "secondary") => (
+    <form action={buyLifetime}>
+      <SubmitButton variant={variant} className="w-full text-center whitespace-normal!" pendingText="Redirecting to PayPal…">
+        Buy lifetime
+      </SubmitButton>
+    </form>
+  );
 
   return (
     <>
@@ -90,21 +108,13 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
           </ul>
           {canBuy ? (
             <div className="mt-6 space-y-3">
-              {!isLifetime && (
-                <form action={subscribeMonthly}>
-                  <SubmitButton className="w-full text-center whitespace-normal!" pendingText="Redirecting to PayPal…">
-                    Subscribe with PayPal
-                  </SubmitButton>
-                </form>
-              )}
+              {!isLifetime && <PayPalButtons {...paypal} kind="subscription" fallback={monthlyFallback} />}
               {lifetimeOpen && (
-                <form action={buyLifetime} className="rounded-lg border border-rule bg-sunken p-4">
+                <div className="rounded-lg border border-rule bg-sunken p-4">
                   <p className="text-sm font-semibold">Lifetime deal: ${PLANS.pro.priceLifetimeUsd} once</p>
                   <p className="mb-3 text-xs text-muted">Pro forever, same monthly limit. Only {left} left at this price.</p>
-                  <SubmitButton variant="secondary" className="w-full text-center whitespace-normal!" pendingText="Redirecting to PayPal…">
-                    Buy lifetime
-                  </SubmitButton>
-                </form>
+                  <PayPalButtons {...paypal} kind="order" fallback={lifetimeFallback("secondary")} />
+                </div>
               )}
             </div>
           ) : (
@@ -113,13 +123,15 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
         </Card>
       </div>
       {plan === "pro" && !isLifetime && lifetimeOpen && !cancelling && (
-        <form action={buyLifetime} className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rule bg-surface p-5">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rule bg-surface p-5">
           <p className="text-sm">
             <span className="font-semibold">Switch to the lifetime deal, ${PLANS.pro.priceLifetimeUsd} once.</span>{" "}
             <span className="text-muted">Your monthly subscription is cancelled automatically.</span>
           </p>
-          <SubmitButton variant="secondary" pendingText="Redirecting to PayPal…">Buy lifetime</SubmitButton>
-        </form>
+          <div className="w-full sm:w-64">
+            <PayPalButtons {...paypal} kind="order" fallback={lifetimeFallback("secondary")} />
+          </div>
+        </div>
       )}
       <p className="mt-6 text-xs text-muted">Payments are processed by PayPal. See the refund policy and terms in the site footer.</p>
     </>
