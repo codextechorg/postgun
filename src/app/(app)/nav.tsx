@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { cx } from "@/components/ui";
 import { useSlidingIndicator } from "@/components/motion";
 
@@ -19,8 +19,16 @@ export function Nav({ billing = false, admin = false }: { billing?: boolean; adm
   const navRef = useRef<HTMLElement>(null);
   // One highlight that glides to the current page rather than each item toggling its own background.
   const indicator = useSlidingIndicator(navRef, '[aria-current="page"]', [pathname, items.length]);
+  // On phones the nav is one scrolling row; keep the current page in view (scrollLeft, so the page itself never jumps).
+  useEffect(() => {
+    const nav = navRef.current;
+    const el = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !el || nav.scrollWidth <= nav.clientWidth) return;
+    const left = el.offsetLeft - (nav.clientWidth - el.offsetWidth) / 2;
+    nav.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+  }, [pathname]);
   return (
-    <nav ref={navRef} className="relative -mx-1 flex gap-1 overflow-x-auto md:mx-0 md:flex-col">
+    <nav ref={navRef} className="relative -mx-4 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:flex-col md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
       <span
         aria-hidden
         style={indicator}

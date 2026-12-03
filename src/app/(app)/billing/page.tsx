@@ -46,7 +46,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
         {typeof sp.error === "string" && <Notice>{sp.error}</Notice>}
       </div>
 
-      <Card className="mb-10 p-6">
+      <Card className="mb-10 p-4 sm:p-6">
         <div className="mb-5 flex flex-wrap items-center gap-3">
           <h2 className="font-wide text-lg font-bold">Your plan</h2>
           <Badge tone={plan === "pro" ? "completed" : "draft"}>{PLANS[plan].name}</Badge>
@@ -68,7 +68,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
 
       <SectionTitle>Plans</SectionTitle>
       <div className="grid gap-4 md:grid-cols-2">
-        <Card className="p-6">
+        <Card className="p-4 sm:p-6">
           <h3 className="font-wide text-xl font-bold">Free</h3>
           <p className="mt-1 font-wide text-3xl font-extrabold">$0</p>
           <ul className="mt-4 space-y-1.5 text-sm text-muted">
@@ -77,7 +77,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
             <li>Shared attachments</li>
           </ul>
         </Card>
-        <Card className="border-brand-500 p-6">
+        <Card className="border-brand-500 p-4 sm:p-6">
           <h3 className="font-wide text-xl font-bold">Pro</h3>
           <p className="mt-1 font-wide text-3xl font-extrabold">
             ${PLANS.pro.priceMonthlyUsd}
@@ -92,7 +92,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
             <div className="mt-6 space-y-3">
               {!isLifetime && (
                 <form action={subscribeMonthly}>
-                  <SubmitButton className="w-full" pendingText="Redirecting to PayPal…">
+                  <SubmitButton className="w-full text-center whitespace-normal!" pendingText="Redirecting to PayPal…">
                     Subscribe with PayPal
                   </SubmitButton>
                 </form>
@@ -101,7 +101,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
                 <form action={buyLifetime} className="rounded-lg border border-rule bg-sunken p-4">
                   <p className="text-sm font-semibold">Lifetime deal: ${PLANS.pro.priceLifetimeUsd} once</p>
                   <p className="mb-3 text-xs text-muted">Pro forever, same monthly limit. Only {left} left at this price.</p>
-                  <SubmitButton variant="secondary" className="w-full" pendingText="Redirecting to PayPal…">
+                  <SubmitButton variant="secondary" className="w-full text-center whitespace-normal!" pendingText="Redirecting to PayPal…">
                     Buy lifetime
                   </SubmitButton>
                 </form>

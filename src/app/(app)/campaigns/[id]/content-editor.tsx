@@ -157,7 +157,7 @@ export function ContentEditor({ campaignId, initialMode, initialHtml, initialDes
             </button>
           ))}
         </Segmented>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {status && (
             <span role="status" className={cx("text-sm font-semibold", status.tone === "error" ? "text-stamp-700" : "text-ok-700")}>
               {status.text}
@@ -177,6 +177,11 @@ export function ContentEditor({ campaignId, initialMode, initialHtml, initialDes
         ))}
       </div>
 
+      {mode === "design" && (
+        <p className="rounded-lg border border-rule bg-sunken px-3.5 py-2.5 text-sm text-muted sm:hidden">
+          The drag-and-drop editor works best on a larger screen. On a phone, HTML code is easier to edit.
+        </p>
+      )}
       {mode === "design" ? (
         <div className="h-[75vh] overflow-hidden rounded-2xl border border-rule bg-canvas shadow-panel">
           <EmailEditor
@@ -192,8 +197,8 @@ export function ContentEditor({ campaignId, initialMode, initialHtml, initialDes
           />
         </div>
       ) : (
-        <div className="grid h-[75vh] gap-3 lg:grid-cols-2">
-          <div className="overflow-hidden rounded-2xl border border-rule bg-surface shadow-panel">
+        <div className="grid gap-3 lg:h-[75vh] lg:grid-cols-2">
+          <div className="h-[60vh] overflow-hidden rounded-2xl lg:h-auto border border-rule bg-surface shadow-panel">
             <MonacoEditor
               theme={dark ? "vs-dark" : "light"}
               language="html"
@@ -205,7 +210,7 @@ export function ContentEditor({ campaignId, initialMode, initialHtml, initialDes
               options={{ minimap: { enabled: false }, wordWrap: "on", fontSize: 13, tabSize: 2 }}
             />
           </div>
-          <div className="flex flex-col overflow-hidden rounded-2xl border border-rule bg-canvas shadow-panel">
+          <div className="flex h-[60vh] flex-col overflow-hidden rounded-2xl border border-rule bg-canvas shadow-panel lg:h-auto">
             <div className="border-b border-rule bg-surface px-3 py-2 text-xs font-semibold text-muted">Preview with first contact&apos;s data</div>
             <iframe title="Email preview" srcDoc={fillSample(html, sample)} className="min-h-0 w-full flex-1" sandbox="" />
           </div>

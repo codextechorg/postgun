@@ -68,9 +68,9 @@ export default async function CampaignPage({ params, searchParams }: PageProps<"
     <PageHeader
       title={campaign.name}
       description={
-        <span className="inline-flex items-center gap-2">
+        <span className="flex min-w-0 items-center gap-2">
           <Badge>{campaign.status}</Badge>
-          {campaign.subject && <span className="truncate">Subject: {campaign.subject}</span>}
+          {campaign.subject && <span className="min-w-0 truncate">Subject: {campaign.subject}</span>}
         </span>
       }
       actions={
@@ -99,23 +99,23 @@ export default async function CampaignPage({ params, searchParams }: PageProps<"
       {header}
       {/* Four stops on one route: the current stop is filled cobalt, finished ones turn green. */}
       <nav aria-label="Campaign steps" className="mb-10">
-        <ol className="flex overflow-x-auto rounded-2xl border border-rule bg-surface p-1.5 shadow-panel">
+        <ol className="grid grid-cols-2 gap-1 rounded-2xl border border-rule bg-surface p-1.5 shadow-panel lg:flex lg:gap-0">
           {TABS.map(([key, label], i) => {
             const current = tab === key;
             const state = stepState[key];
             return (
-              <li key={key} className="min-w-44 flex-1">
+              <li key={key} className="min-w-0 lg:flex-1">
                 <Link
                   href={`?tab=${key}`}
                   aria-current={current ? "step" : undefined}
                   className={cx(
-                    "flex items-center gap-3 rounded-xl px-3.5 py-2.5 transition-colors",
+                    "flex h-full items-center gap-2 rounded-xl px-2 py-2.5 transition-colors sm:gap-3 sm:px-3.5",
                     current ? "bg-brand-50" : "hover:bg-sunken",
                   )}
                 >
                   <span
                     className={cx(
-                      "font-wide flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-extrabold",
+                      "font-wide flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-extrabold sm:h-7 sm:w-7",
                       state === "done" ? "bg-ok-100 text-ok-700" : current ? "bg-brand-500 text-white" : "border border-rule-strong text-muted",
                     )}
                     aria-hidden
@@ -123,8 +123,8 @@ export default async function CampaignPage({ params, searchParams }: PageProps<"
                     {state === "done" ? "✓" : i + 1}
                   </span>
                   <span className="min-w-0">
-                    <span className={cx("block text-sm whitespace-nowrap", current ? "font-bold text-brand-700" : "font-semibold text-ink-soft")}>{label}</span>
-                    <span className="block text-xs whitespace-nowrap text-muted">
+                    <span className={cx("block text-sm leading-tight", current ? "font-bold text-brand-700" : "font-semibold text-ink-soft")}>{label}</span>
+                    <span className="mt-0.5 block text-xs whitespace-nowrap text-muted">
                       {state === "done" ? "Done" : state === "optional" ? "Optional" : state === "todo" ? "To do" : "Last step"}
                     </span>
                   </span>
@@ -176,7 +176,7 @@ async function SetupTab({ campaign, userId, rotationLocked }: { campaign: schema
     .where(eq(schema.lists.userId, userId))
     .orderBy(desc(schema.lists.createdAt));
   return (
-    <Card className="max-w-3xl p-6">
+    <Card className="max-w-3xl p-4 sm:p-6">
       {!accounts.length && (
         <p className="mb-4 text-sm text-muted">
           You need a Mailgun connection first. <Link href="/connections" className="font-semibold text-brand-600 underline">Connect Mailgun</Link>
@@ -197,7 +197,7 @@ async function AttachmentsTab({ campaign, tags, locked }: { campaign: schema.Cam
   const shared = files.filter((f) => f.kind === "shared");
   const bundle = files.filter((f) => f.kind === "bundle");
   return (
-    <Card className="max-w-3xl p-6">
+    <Card className="max-w-3xl p-4 sm:p-6">
       <AttachmentsPanel
         campaign={campaign}
         locked={locked}
@@ -240,7 +240,7 @@ async function ReviewTab({ campaign, listName, user }: { campaign: schema.Campai
   ];
 
   return (
-    <Card className="max-w-3xl p-6">
+    <Card className="max-w-3xl p-4 sm:p-6">
       <ReviewPanel campaign={campaign} issues={await readinessIssues(campaign, user)} summary={summary} defaultTestEmail={user.email} />
     </Card>
   );
@@ -321,7 +321,7 @@ async function Report({
       </div>
       <Card className="overflow-hidden overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-rule bg-sunken text-xs text-muted">
+          <thead className="border-b border-rule bg-sunken text-xs text-muted max-lg:hidden">
             <tr>
               <th className="px-4 py-2.5 font-semibold">Email</th>
               <th className="px-4 py-2.5 font-semibold">Status</th>
@@ -330,10 +330,10 @@ async function Report({
           </thead>
           <tbody className="divide-y divide-rule">
             {rows.slice(0, REPORT_PAGE).map((r) => (
-              <tr key={r.id}>
-                <td className="px-4 py-2">{r.email}</td>
-                <td className="px-4 py-2"><Badge>{r.status}</Badge></td>
-                <td className="max-w-md truncate px-4 py-2 text-xs text-muted" title={r.error ?? r.messageId ?? ""}>
+              <tr key={r.id} className="max-lg:grid max-lg:grid-cols-[minmax(0,1fr)_auto] max-lg:items-center max-lg:gap-x-3 max-lg:gap-y-1 max-lg:px-4 max-lg:py-3">
+                <td className="px-4 py-2 max-lg:truncate max-lg:p-0 lg:whitespace-nowrap">{r.email}</td>
+                <td className="px-4 py-2 max-lg:p-0"><Badge>{r.status}</Badge></td>
+                <td className="max-w-md truncate px-4 py-2 text-xs text-muted max-lg:col-span-2 max-lg:empty:hidden max-lg:max-w-none max-lg:p-0 lg:min-w-40" title={r.error ?? r.messageId ?? ""}>
                   {r.error ?? (r.sentAt ? `Sent ${r.sentAt.toISOString().replace("T", " ").slice(0, 19)} UTC` : "")}
                 </td>
               </tr>

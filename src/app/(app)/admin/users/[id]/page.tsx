@@ -31,7 +31,7 @@ export default async function AdminUser({ params }: PageProps<"/admin/users/[id]
       <PageHeader
         title={user.name}
         description={
-          <span className="flex flex-wrap items-center gap-2">
+          <span className="flex flex-wrap items-center gap-2 wrap-anywhere">
             {user.email}
             {user.role === "admin" && <Badge tone="completed">admin</Badge>}
             {user.suspendedAt && <Badge tone="failed">suspended</Badge>}
@@ -51,8 +51,8 @@ export default async function AdminUser({ params }: PageProps<"/admin/users/[id]
           <dl className="space-y-2 text-sm">
             {facts.map(([k, v]) => (
               <div key={k} className="flex justify-between gap-4">
-                <dt className="text-muted">{k}</dt>
-                <dd className="text-right font-medium">{v}</dd>
+                <dt className="shrink-0 text-muted">{k}</dt>
+                <dd className="min-w-0 text-right font-medium wrap-anywhere">{v}</dd>
               </div>
             ))}
           </dl>
@@ -97,13 +97,13 @@ export default async function AdminUser({ params }: PageProps<"/admin/users/[id]
           <SectionTitle>Payments</SectionTitle>
           <Card className="divide-y divide-rule text-sm">
             {subs.map((s) => (
-              <div key={s.id} className="px-5 py-3 text-muted">
+              <div key={s.id} className="px-5 py-3 text-muted wrap-anywhere">
                 Subscription {s.paypalSubscriptionId}: {s.status}{s.nextBillingAt ? `, next ${dt(s.nextBillingAt)}` : ""}
               </div>
             ))}
             {pays.length === 0 && subs.length === 0 && <p className="px-5 py-4 text-muted">No payments.</p>}
             {pays.map((p) => (
-              <div key={p.id} className="flex justify-between px-5 py-3">
+              <div key={p.id} className="flex justify-between gap-3 px-5 py-3">
                 <span>
                   {p.kind} · {dt(p.createdAt)} {p.refundedAt && <Badge tone="failed">refunded</Badge>}
                 </span>
@@ -135,7 +135,7 @@ export default async function AdminUser({ params }: PageProps<"/admin/users/[id]
             {actions.map((a) => (
               <div key={a.id} className="flex flex-wrap justify-between gap-3 px-5 py-3">
                 <span className="font-medium">{a.action}</span>
-                <span className="text-muted">{a.detail}</span>
+                <span className="min-w-0 text-muted wrap-break-word">{a.detail}</span>
                 <span className="text-muted">{dt(a.createdAt)}</span>
               </div>
             ))}

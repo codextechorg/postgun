@@ -33,7 +33,7 @@ export default async function AdminCampaigns({ searchParams }: PageProps<"/admin
       <Card className="divide-y divide-rule overflow-hidden">
         {rows.length === 0 && <p className="px-5 py-8 text-sm text-muted">Nothing here.</p>}
         {rows.map((c) => (
-          <div key={c.id} className="grid gap-2 px-5 py-4 text-sm sm:grid-cols-[1.4fr_1fr_auto] sm:items-center sm:gap-6">
+          <div key={c.id} className="grid gap-2 px-5 py-4 text-sm sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] sm:items-center sm:gap-6">
             <div className="min-w-0">
               <p className="truncate font-semibold">{c.name}</p>
               <p className="truncate text-xs text-muted">{c.subject || "No subject"}</p>
@@ -52,7 +52,7 @@ export default async function AdminCampaigns({ searchParams }: PageProps<"/admin
               )}
             </div>
             <Badge>{c.status}</Badge>
-            {c.lastError && <p className="text-xs text-stamp-700 sm:col-span-3">{c.lastError}</p>}
+            {c.lastError && <p className="text-xs wrap-break-word text-stamp-700 sm:col-span-3">{c.lastError}</p>}
           </div>
         ))}
       </Card>

@@ -18,7 +18,7 @@ export default async function AdminUsers({ searchParams }: PageProps<"/admin/use
     <>
       <PageHeader title="Users" description={`${total.toLocaleString()} ${q ? "matching" : "total"}`} />
       <form className="mb-4 flex gap-2" role="search">
-        <Input name="q" type="search" aria-label="Search users" defaultValue={q} placeholder="Name or email" className="w-72" />
+        <Input name="q" type="search" aria-label="Search users" defaultValue={q} placeholder="Name or email" className="sm:max-w-72" />
         <Button variant="secondary">Search</Button>
       </form>
       <Card className="overflow-x-auto">

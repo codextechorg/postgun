@@ -80,11 +80,11 @@ export function Importer({ listId }: { listId: string }) {
           setOver(false);
           choose(e.dataTransfer.files[0] ?? null);
         }}
-        className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-9 text-center transition-colors focus-within:border-brand-500 ${
+        className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-8 text-center sm:px-6 sm:py-9 transition-colors focus-within:border-brand-500 ${
           over ? "border-brand-500 bg-brand-50" : "border-rule-strong bg-sunken hover:border-brand-500"
         }`}
       >
-        <span className="text-sm font-semibold">{file ? file.name : "Drop a .csv or .xlsx file, or click to browse"}</span>
+        <span className="text-sm font-semibold wrap-anywhere">{file ? file.name : "Drop a .csv or .xlsx file, or click to browse"}</span>
         <span className="mt-1 text-xs text-muted">First row must be the column headers. Existing emails are updated.</span>
         <input
           type="file"

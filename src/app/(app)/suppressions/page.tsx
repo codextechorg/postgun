@@ -32,20 +32,20 @@ export default async function SuppressionsPage({ searchParams }: PageProps<"/sup
         description="These addresses are never emailed. Unsubscribes land here automatically; Mailgun bounces and complaints are imported before every send."
       />
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-        <div>
+        <div className="min-w-0">
           <form className="mb-3 flex gap-2" role="search">
-            <Input name="q" type="search" aria-label="Search by email" defaultValue={q} placeholder="Search email" className="w-64" />
+            <Input name="q" type="search" aria-label="Search by email" defaultValue={q} placeholder="Search email" className="sm:max-w-64" />
             <Button variant="secondary">Search</Button>
           </form>
           <Card className="divide-y divide-rule overflow-hidden">
             {rows.map((r) => (
               <div key={r.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
                 <span className="min-w-0 truncate">{r.email}</span>
-                <div className="flex items-center gap-3">
+                <div className="flex shrink-0 items-center gap-3">
                   <Badge tone={r.reason === "unsubscribe" ? "paused" : r.reason === "manual" ? "draft" : "failed"}>{r.reason}</Badge>
                   <form action={removeSuppression}>
                     <input type="hidden" name="id" value={r.id} />
-                    <button className="text-xs font-semibold text-muted hover:text-stamp-700" aria-label={`Stop suppressing ${r.email}`}>Remove</button>
+                    <button className="-my-1 py-1 text-xs font-semibold text-muted hover:text-stamp-700" aria-label={`Stop suppressing ${r.email}`}>Remove</button>
                   </form>
                 </div>
               </div>
@@ -68,7 +68,7 @@ export default async function SuppressionsPage({ searchParams }: PageProps<"/sup
               name="emails"
               rows={6}
               aria-label="Addresses to suppress"
-              className="font-mono text-xs"
+              className="font-mono"
               placeholder={"someone@example.com\nanother@example.com"}
             />
             <SubmitButton variant="secondary" pendingText="Adding…">Suppress addresses</SubmitButton>
