@@ -27,3 +27,14 @@ export const ogImage = {
   height: 630,
   alt: "Postgun: thousands of emails, each one addressed by name, sent through your own Mailgun",
 };
+
+// openGraph replaces the root's whole object, so a page that sets it also restates type, site name and image.
+// Twitter tags are filled from this by Next (the root sets only the card type).
+export const pageOpenGraph = (title: string, description: string, url: string) => ({
+  type: "website" as const,
+  siteName: site.name,
+  title,
+  description,
+  url,
+  images: ogImage,
+});

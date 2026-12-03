@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/json-ld";
 import { ButtonLink } from "@/components/ui";
-import { ogImage } from "@/lib/site";
+import { PLANS, billingEnabled } from "@/lib/plans";
+import { pageOpenGraph } from "@/lib/site";
 
 const title = "How to send email campaigns through your own Mailgun account";
+// The <title> stays under 60 characters; the h1 and HowTo name keep the longer wording.
+const metaTitle = "How to send email campaigns with Mailgun · Postgun";
 const description =
   "Connect Mailgun to Postgun: verify a sending domain, pick the US or EU region, add your API key, and send your first mass email campaign.";
 
 export const metadata: Metadata = {
-  title: { absolute: `${title} · Postgun` },
+  title: { absolute: metaTitle },
   description,
   alternates: { canonical: "/docs/mailgun-setup" },
-  openGraph: { title, description, url: "/docs/mailgun-setup", images: ogImage },
+  openGraph: pageOpenGraph(title, description, "/docs/mailgun-setup"),
 };
 
 const steps: [string, string][] = [
@@ -37,14 +40,21 @@ const steps: [string, string][] = [
   ],
 ];
 
-const faqs: [string, string][] = [
-  ["Does Postgun cost anything?", "Postgun is free. You pay Mailgun for the emails you send, at your Mailgun plan's rates."],
+// Self-hosted installs without billing have no plan limits, so the price answer depends on the install.
+const costAnswer = () =>
+  billingEnabled()
+    ? `There is a free plan with ${PLANS.free.monthlyLimit.toLocaleString("en-US")} emails a month. Pro is $${PLANS.pro.priceMonthlyUsd} a month or a one-time lifetime deal, and adds per-recipient attachments and sender rotation. You also pay Mailgun for the emails you send, at your Mailgun plan's rates.`
+    : "This copy of Postgun has no plan limits. You pay Mailgun for the emails you send, at your Mailgun plan's rates.";
+
+const faqList = (): [string, string][] => [
+  ["Does Postgun cost anything?", costAnswer()],
   ["Can I use Mailgun's EU region?", "Yes. Choose EU when you connect, and every request goes to api.eu.mailgun.net."],
   ["Can I connect more than one domain?", "Yes. Add a connection per domain and choose which one each campaign sends from."],
   ["Why didn't some recipients receive the email?", "Addresses that bounced, complained or unsubscribed in Mailgun are skipped automatically to protect your domain's reputation. They show as skipped in the campaign log."],
 ];
 
 export default function MailgunSetup() {
+  const faqs = faqList();
   return (
     <article className="max-w-3xl">
       <JsonLd

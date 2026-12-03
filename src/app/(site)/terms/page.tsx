@@ -1,7 +1,10 @@
-import type { Metadata } from "next";
-import { LegalPage } from "@/components/legal-page";
+import { LegalPage, legalMetadata } from "@/components/legal-page";
 
-export const metadata: Metadata = { title: "Terms of service", alternates: { canonical: "/terms" } };
+export const metadata = legalMetadata(
+  "Terms of service",
+  "The terms for using the hosted Postgun service: your account, acceptable use of your Mailgun sending, plans and payment, your data, and liability.",
+  "/terms",
+);
 
 // DRAFT: have a lawyer review these terms before relying on them.
 export default function Terms() {

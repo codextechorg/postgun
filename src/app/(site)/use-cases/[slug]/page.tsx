@@ -1,27 +1,44 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/json-ld";
 import { ButtonLink } from "@/components/ui";
-import { useCases } from "@/lib/marketing";
-import { ogImage } from "@/lib/site";
+import { comparisons, useCases } from "@/lib/marketing";
+import { billingEnabled } from "@/lib/plans";
+import { pageOpenGraph, siteUrl } from "@/lib/site";
 
 const find = (slug: string) => useCases.find((u) => u.slug === slug);
 
 export async function generateMetadata({ params }: PageProps<"/use-cases/[slug]">): Promise<Metadata> {
   const u = find((await params).slug);
   if (!u) return {};
-  return { title: { absolute: `${u.title} · Postgun` }, description: u.intro, alternates: { canonical: `/use-cases/${u.slug}` }, openGraph: { title: u.title, description: u.intro, url: `/use-cases/${u.slug}`, images: ogImage } };
+  return {
+    title: { absolute: `${u.title} · Postgun` },
+    description: u.description,
+    alternates: { canonical: `/use-cases/${u.slug}` },
+    openGraph: pageOpenGraph(u.title, u.description, `/use-cases/${u.slug}`),
+  };
 }
 
 export default async function UseCasePage({ params }: PageProps<"/use-cases/[slug]">) {
   const u = find((await params).slug);
   if (!u) notFound();
   const { example } = u;
+  const url = siteUrl();
+  const others = useCases.filter((x) => x.slug !== u.slug);
 
   return (
     <article className="max-w-4xl">
       <JsonLd
         data={[
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Postgun", item: url },
+              { "@type": "ListItem", position: 2, name: u.heading, item: `${url}/use-cases/${u.slug}` },
+            ],
+          },
           {
             "@context": "https://schema.org",
             "@type": "HowTo",
@@ -36,7 +53,7 @@ export default async function UseCasePage({ params }: PageProps<"/use-cases/[slu
           },
         ]}
       />
-            <h1 className="font-wide text-[2.25rem] leading-[1.03] font-black text-balance sm:text-[3rem]">{u.heading}</h1>
+      <h1 className="font-wide text-[2.25rem] leading-[1.03] font-black text-balance sm:text-[3rem]">{u.heading}</h1>
       <p className="mt-6 text-lg leading-relaxed text-muted">{u.intro}</p>
 
       <h2 className="font-wide mt-12 text-2xl font-black">How to do it</h2>
@@ -92,6 +109,28 @@ export default async function UseCasePage({ params }: PageProps<"/use-cases/[slu
           </div>
         ))}
       </dl>
+
+      <section className="mt-12">
+        <h2 className="font-wide text-2xl font-black">Related</h2>
+        <ul className="mt-4 space-y-2 leading-relaxed">
+          {billingEnabled() && (
+            <li>
+              <Link href="/pricing" className="font-semibold text-brand-600 underline underline-offset-4">Pricing</Link>
+              <span className="text-muted">: a different file per recipient is part of Pro.</span>
+            </li>
+          )}
+          {others.map((x) => (
+            <li key={x.slug}>
+              <Link href={`/use-cases/${x.slug}`} className="font-semibold text-brand-600 underline underline-offset-4">{x.heading}</Link>
+            </li>
+          ))}
+          <li>
+            <Link href="/vs" className="font-semibold text-brand-600 underline underline-offset-4">
+              How Postgun compares with {comparisons.slice(0, 2).map((c) => c.name).join(", ")} and others
+            </Link>
+          </li>
+        </ul>
+      </section>
 
       <div className="mt-12 flex flex-wrap gap-3">
         <ButtonLink href="/register" className="px-5 py-3 text-base">Create free account</ButtonLink>

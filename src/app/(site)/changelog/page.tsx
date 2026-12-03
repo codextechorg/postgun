@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { readChangelog } from "@/lib/changelog";
-import { ogImage, sourceUrl } from "@/lib/site";
+import { pageOpenGraph, sourceUrl } from "@/lib/site";
 
-const title = "Changelog";
-const description = "What's new in Postgun: every release, with the features, changes and fixes it brings.";
+const title = "Postgun changelog: new features, changes and fixes";
+const description =
+  "What's new in Postgun, the mass email tool for Mailgun: every release with its new features, changes and fixes, from the latest version back to the first.";
 
 export const metadata: Metadata = {
-  title,
+  title: { absolute: title },
   description,
   alternates: { canonical: "/changelog" },
-  openGraph: { title: "Postgun changelog", description, url: "/changelog", images: ogImage },
+  openGraph: pageOpenGraph(title, description, "/changelog"),
 };
 
 // Renders **bold**, `code` and [text](url), the only inline markup CHANGELOG.md uses.
