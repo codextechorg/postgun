@@ -4,14 +4,19 @@ import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/json-ld";
 import { ButtonLink } from "@/components/ui";
 import { comparisons, reviewed } from "@/lib/marketing";
-import { ogImage, siteUrl } from "@/lib/site";
+import { pageOpenGraph, siteUrl } from "@/lib/site";
 
 const find = (slug: string) => comparisons.find((c) => c.slug === slug);
 
 export async function generateMetadata({ params }: PageProps<"/vs/[slug]">): Promise<Metadata> {
   const c = find((await params).slug);
   if (!c) return {};
-  return { title: { absolute: c.title }, description: c.summary, alternates: { canonical: `/vs/${c.slug}` }, openGraph: { title: c.title, description: c.summary, url: `/vs/${c.slug}`, images: ogImage } };
+  return {
+    title: { absolute: c.title },
+    description: c.description,
+    alternates: { canonical: `/vs/${c.slug}` },
+    openGraph: pageOpenGraph(c.title, c.description, `/vs/${c.slug}`),
+  };
 }
 
 export default async function ComparisonPage({ params }: PageProps<"/vs/[slug]">) {

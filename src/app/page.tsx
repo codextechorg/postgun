@@ -5,7 +5,7 @@ import { getUser } from "@/lib/auth";
 import { definition, publisher } from "@/lib/marketing";
 import { MadeBy } from "@/components/made-by";
 import { site, siteUrl, sourceUrl } from "@/lib/site";
-import { PLANS } from "@/lib/plans";
+import { PLANS, billingEnabled, lifetimeDealEnabled } from "@/lib/plans";
 import { Logo } from "@/components/logo";
 import { MergeDemo } from "./merge-demo";
 import { LegalLinks } from "@/components/legal-links";
@@ -32,14 +32,16 @@ const steps = [
   ["Send and watch", "Start the campaign and follow delivery live. Pause, resume or cancel at any point."],
 ];
 
-const faqs = [
+// `pro` is true when billing is on: per-recipient files and sender rotation are then Pro features,
+// and the answers (also emitted as FAQPage JSON-LD) must say so.
+const faqList = (pro: boolean) => [
   [
     "Do I need my own Mailgun account?",
     "Yes. Postgun sends through your Mailgun API key and domain, in the US or EU region, so the sending reputation stays yours. Keys are encrypted at rest.",
   ],
   [
     "Can I attach a different file to each recipient?",
-    "Yes. Upload a bundle of files and set a filename pattern such as {{id}}.pdf. Each recipient gets the file whose name matches their row, optionally renamed.",
+    `${pro ? "Yes, on Pro." : "Yes."} Upload a bundle of files and set a filename pattern such as {{id}}.pdf. Each recipient gets the file whose name matches their row, optionally renamed.`,
   ],
   [
     "Which list formats can I import?",
@@ -51,7 +53,7 @@ const faqs = [
   ],
   [
     "How does Postgun help keep my spam rate down?",
-    "Turn on sender address rotation and every 100 recipients get a newly generated sender address on your domain, so a large campaign doesn't all come from one address. Your sender name stays the same. Together with suppression syncing and one-click unsubscribe, this keeps complaint and spam rates low.",
+    `${pro ? "On Pro, turn" : "Turn"} on sender address rotation and every 100 recipients get a newly generated sender address on your domain, so a large campaign doesn't all come from one address. Your sender name stays the same. Together with suppression syncing and one-click unsubscribe, this keeps complaint and spam rates low.`,
   ],
   [
     "How fast does it send?",
@@ -64,6 +66,7 @@ export default async function Home() {
   const url = siteUrl();
   const repo = sourceUrl();
   const license = "https://www.gnu.org/licenses/agpl-3.0.html";
+  const faqs = faqList(billingEnabled());
   const jsonLd = [
     {
       "@context": "https://schema.org",
@@ -78,10 +81,18 @@ export default async function Home() {
       applicationCategory: "BusinessApplication",
       applicationSubCategory: "Email marketing",
       operatingSystem: "Web",
+      // Paid offers only exist when billing is on. The lifetime check reads env only (not the sold count),
+      // so the homepage never needs the database for signed-out visitors; /pricing lists exact availability.
       offers: [
         { "@type": "Offer", name: "Free", price: "0", priceCurrency: "USD" },
-        { "@type": "Offer", name: "Pro (monthly)", price: String(PLANS.pro.priceMonthlyUsd), priceCurrency: "USD" },
-        { "@type": "Offer", name: "Pro (lifetime)", price: String(PLANS.pro.priceLifetimeUsd), priceCurrency: "USD" },
+        ...(billingEnabled()
+          ? [
+              { "@type": "Offer", name: "Pro (monthly)", price: String(PLANS.pro.priceMonthlyUsd), priceCurrency: "USD" },
+              ...(lifetimeDealEnabled()
+                ? [{ "@type": "Offer", name: "Pro (lifetime)", price: String(PLANS.pro.priceLifetimeUsd), priceCurrency: "USD" }]
+                : []),
+            ]
+          : []),
       ],
       publisher: { "@type": "Organization", name: publisher.name, url: publisher.url },
       featureList: [
@@ -122,6 +133,7 @@ export default async function Home() {
         <header className="flex items-center justify-between py-6">
           <Logo />
           <nav className="flex gap-2">
+            {billingEnabled() && <ButtonLink href="/pricing" variant="ghost" className="max-sm:hidden">Pricing</ButtonLink>}
             <ButtonLink href="/login" variant="ghost" className="max-sm:hidden">Sign in</ButtonLink>
             <ButtonLink href="/register">Create account</ButtonLink>
           </nav>
@@ -186,7 +198,7 @@ export default async function Home() {
             {faqs.map(([q, a]) => (
               <details key={q} className="group py-4">
                 <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-lg font-bold">
-                  <h3>{q}</h3>
+                  <span>{q}</span>
                   <span
                     className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-rule text-brand-600 transition group-open:rotate-45 group-open:border-brand-500"
                     aria-hidden
