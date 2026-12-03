@@ -1,7 +1,10 @@
-import type { Metadata } from "next";
-import { LegalPage } from "@/components/legal-page";
+import { LegalPage, legalMetadata } from "@/components/legal-page";
 
-export const metadata: Metadata = { title: "Privacy policy", alternates: { canonical: "/privacy" } };
+export const metadata = legalMetadata(
+  "Privacy policy",
+  "What the hosted Postgun service stores and why: your account, encrypted Mailgun keys, lists and campaigns, who can see them, and how to delete your data.",
+  "/privacy",
+);
 
 // DRAFT: have a lawyer review this policy before relying on it.
 export default function Privacy() {

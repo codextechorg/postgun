@@ -1,4 +1,14 @@
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { pageOpenGraph } from "@/lib/site";
+
+// Each legal page needs its own description and og tags, or it inherits the homepage's.
+export const legalMetadata = (title: string, description: string, path: string): Metadata => ({
+  title,
+  description,
+  alternates: { canonical: path },
+  openGraph: pageOpenGraph(`Postgun ${title.toLowerCase()}`, description, path),
+});
 
 export function LegalPage({ title, updated, children }: { title: string; updated: string; children: ReactNode }) {
   return (

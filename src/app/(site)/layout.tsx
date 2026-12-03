@@ -3,6 +3,7 @@ import { LegalLinks } from "@/components/legal-links";
 import { Logo } from "@/components/logo";
 import { ButtonLink } from "@/components/ui";
 import { comparisons, publisher, useCases } from "@/lib/marketing";
+import { billingEnabled } from "@/lib/plans";
 
 // Public content pages: comparisons, use cases and docs.
 export default function SiteLayout({ children }: LayoutProps<"/">) {
@@ -14,6 +15,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
             <Logo />
           </Link>
           <nav className="flex items-center gap-1 sm:gap-2">
+            {billingEnabled() && <ButtonLink href="/pricing" variant="ghost" className="max-sm:hidden">Pricing</ButtonLink>}
             <ButtonLink href="/login" variant="ghost" className="max-sm:px-2.5">Sign in</ButtonLink>
             <ButtonLink href="/register" className="max-sm:px-3">
               <span className="sm:hidden">Sign up</span>
@@ -49,7 +51,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
           <div className="space-y-3">
             <Logo onNight />
             <p className="text-white/65">
-              Postgun is free and a product of <a href={publisher.url} target="_blank" rel="noopener" className="font-semibold text-white hover:underline">{publisher.name}</a>.
+              Postgun {billingEnabled() ? "has a free plan and is" : "is free and"} a product of <a href={publisher.url} target="_blank" rel="noopener" className="font-semibold text-white hover:underline">{publisher.name}</a>.
               It sends through your Mailgun account, so you keep your domain, your keys and your sending reputation.
             </p>
           </div>

@@ -6,17 +6,16 @@ import { JsonLd } from "@/components/json-ld";
 import { ButtonLink, Card } from "@/components/ui";
 import { lifetimeDealAvailable, lifetimeSold } from "@/lib/billing";
 import { PLANS, billingEnabled, lifetimeDealLimit } from "@/lib/plans";
-import { ogImage } from "@/lib/site";
+import { pageOpenGraph, site, siteUrl } from "@/lib/site";
 
 const title = "Pricing for sending certificates by email";
-const description =
-  "Email every attendee, student or participant their own certificate from a spreadsheet. Free to try, Pro is $12/month or a one-time lifetime deal. You pay Mailgun for the emails.";
+const description = `Email each attendee their own certificate from a spreadsheet. Free to try; Pro is $${PLANS.pro.priceMonthlyUsd}/month or a one-time lifetime deal. Mailgun bills sending.`;
 
 export const metadata: Metadata = {
-  title: "Pricing",
+  title,
   description,
   alternates: { canonical: "/pricing" },
-  openGraph: { title, description, url: "/pricing", images: ogImage },
+  openGraph: pageOpenGraph(title, description, "/pricing"),
 };
 
 const steps: [string, string][] = [
@@ -63,15 +62,58 @@ export default async function PricingPage() {
   if (!billingEnabled()) notFound();
   const lifetime = await lifetimeDealAvailable();
   const left = lifetime ? lifetimeDealLimit() - (await lifetimeSold()) : 0;
+  const url = siteUrl();
+  const offer = (name: string, price: number, extra?: object) => ({
+    "@type": "Offer",
+    name,
+    price: String(price),
+    priceCurrency: "USD",
+    url: `${url}/pricing`,
+    availability: "https://schema.org/InStock",
+    ...extra,
+  });
 
   return (
     <article className="max-w-5xl">
       <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          mainEntity: faqs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
-        }}
+        data={[
+          {
+            "@context": "https://schema.org",
+            // Same @id as the homepage's SoftwareApplication, so both pages describe one entity.
+            "@type": "SoftwareApplication",
+            "@id": `${url}/#app`,
+            name: site.name,
+            url,
+            applicationCategory: "BusinessApplication",
+            operatingSystem: "Web",
+            offers: [
+              offer("Free", 0),
+              offer("Pro (monthly)", PLANS.pro.priceMonthlyUsd, {
+                priceSpecification: {
+                  "@type": "UnitPriceSpecification",
+                  price: String(PLANS.pro.priceMonthlyUsd),
+                  priceCurrency: "USD",
+                  billingDuration: "P1M",
+                  unitCode: "MON",
+                },
+              }),
+              ...(lifetime ? [offer("Pro (lifetime)", PLANS.pro.priceLifetimeUsd)] : []),
+            ],
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Postgun", item: url },
+              { "@type": "ListItem", position: 2, name: "Pricing", item: `${url}/pricing` },
+            ],
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: faqs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+          },
+        ]}
       />
 
       <p className="text-sm font-semibold tracking-wide text-brand-600 uppercase">Pricing</p>

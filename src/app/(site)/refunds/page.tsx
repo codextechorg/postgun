@@ -1,7 +1,10 @@
-import type { Metadata } from "next";
-import { LegalPage } from "@/components/legal-page";
+import { LegalPage, legalMetadata } from "@/components/legal-page";
 
-export const metadata: Metadata = { title: "Refund policy", alternates: { canonical: "/refunds" } };
+export const metadata = legalMetadata(
+  "Refund policy",
+  "How refunds work for Postgun Pro: cancel a monthly subscription any time, refunds for mistaken charges, and a 14-day refund window on the lifetime plan.",
+  "/refunds",
+);
 
 // DRAFT: confirm the refund window you actually want to offer.
 export default function Refunds() {
