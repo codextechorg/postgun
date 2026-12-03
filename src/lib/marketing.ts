@@ -17,6 +17,8 @@ export type Comparison = {
   rows: [feature: string, postgun: string, them: string][];
   chooseThem: string[];
   choosePostgun: string[];
+  /** When this entry was last checked, if later than the shared `reviewed` date. */
+  reviewed?: string;
 };
 
 export const comparisons: Comparison[] = [
@@ -120,6 +122,62 @@ export const comparisons: Comparison[] = [
     ],
     choosePostgun: [
       "You use Mailgun and want a free tool to send campaigns through it.",
+      "Recipients need personal attachments.",
+    ],
+  },
+  {
+    slug: "plunk",
+    reviewed: "December 2026",
+    name: "Plunk",
+    title: "Postgun vs Plunk: email campaigns through Mailgun instead of Amazon SES",
+    summary:
+      "Plunk is an open-source email platform for developers that combines a transactional email API, campaigns and automation workflows, and delivers everything through Amazon SES, either on its cloud or self-hosted with Docker. Postgun sends campaigns through your own Mailgun account, imports lists straight from a spreadsheet and can attach a different file to every recipient.",
+    rows: [
+      ["Price", "Free plan, Pro $12/month or $99 lifetime", "Pay per email on the cloud, or free to self-host"],
+      ["Sending provider", "Your Mailgun account (US or EU)", "Amazon SES"],
+      ["Hosting", "Hosted, nothing to install", "Cloud, or self-hosted with Docker"],
+      ["A different file per recipient", "Yes, matched by filename pattern", "Not built into campaigns"],
+      ["List import", "CSV, Excel (.xlsx), text, every column becomes a merge tag", "Contacts added through the API or dashboard"],
+      ["Transactional email API", "No, campaigns only", "Yes"],
+      ["Automation workflows", "No", "Yes"],
+      ["Sender address rotation", "Yes, every 100 recipients", "No"],
+    ],
+    chooseThem: [
+      "You are a developer and want transactional email, campaigns and automations behind one API.",
+      "You already use Amazon SES.",
+      "You need event-triggered emails, such as onboarding sequences.",
+    ],
+    choosePostgun: [
+      "Your sending domain is already set up in Mailgun.",
+      "Your lists live in spreadsheets and you want to send without writing code.",
+      "Each recipient needs their own attachment, such as a certificate, invoice or ticket.",
+    ],
+  },
+  {
+    slug: "phplist",
+    reviewed: "December 2026",
+    name: "phpList",
+    title: "Postgun vs phpList: Mailgun campaigns without running a PHP server",
+    summary:
+      "phpList is a long-running open-source newsletter manager written in PHP. You install it on your own PHP and MySQL server, or use its paid hosted service, and connect it to an SMTP provider such as Mailgun. Postgun is hosted, talks to the Mailgun API directly and can attach a different file to every recipient.",
+    rows: [
+      ["Price", "Free plan, Pro $12/month or $99 lifetime", "Free to self-host, paid hosted plans"],
+      ["Hosting", "Hosted, nothing to install", "Self-hosted on PHP and MySQL, or phpList Hosted"],
+      ["Mailgun connection", "Native Mailgun API, US or EU region", "SMTP relay you configure"],
+      ["A different file per recipient", "Yes, matched by filename pattern", "Not built in, one set of attachments per campaign"],
+      ["List import", "CSV, Excel (.xlsx), text", "CSV or pasted addresses"],
+      ["Mailgun bounces and complaints", "Imported automatically before every send", "Bounce mailbox processing you configure"],
+      ["Subscription forms and double opt-in", "No", "Yes"],
+      ["Sender address rotation", "Yes, every 100 recipients", "No"],
+    ],
+    chooseThem: [
+      "You run an ongoing newsletter with public sign-up forms and subscriber preferences.",
+      "You want a mature tool with many plugins and years of community answers.",
+      "You already maintain a PHP and MySQL server.",
+    ],
+    choosePostgun: [
+      "You don't want to install, secure and update a PHP application for sending campaigns.",
+      "You want Mailgun bounces and complaints handled without setting up a bounce mailbox.",
       "Recipients need personal attachments.",
     ],
   },

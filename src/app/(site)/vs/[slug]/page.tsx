@@ -58,7 +58,7 @@ export default async function ComparisonPage({ params }: PageProps<"/vs/[slug]">
         </table>
       </div>
       <p className="mt-3 text-sm text-muted">
-        Last reviewed {reviewed}. Check {c.name}&apos;s own site for current pricing and features.
+        Last reviewed {c.reviewed ?? reviewed}. Check {c.name}&apos;s own site for current pricing and features.
       </p>
 
       <div className="mt-12 grid gap-10 sm:grid-cols-2">
