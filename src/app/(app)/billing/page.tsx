@@ -38,7 +38,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
 
   return (
     <>
-      <PageHeader title="Billing" description="Postgun is open source and free to self-host. This hosted version has a free plan and a Pro plan." />
+      <PageHeader title="Billing" description="Your plan and usage. Pro raises the monthly limit and adds per-recipient attachments and sender address rotation." />
 
       <div className="mb-8 space-y-3">
         {sp.status === "success" && <Notice tone="success">You&apos;re on Pro. Thank you!</Notice>}
