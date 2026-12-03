@@ -85,7 +85,7 @@ export default async function Dashboard() {
 
       {showUsage && (
         <Card className="mb-6 p-5">
-          <div className="mb-3 flex items-center justify-between text-sm">
+          <div className="mb-3 flex items-center justify-between gap-3 text-sm">
             <span className="font-semibold">{PLANS[effectivePlan(user)].name} plan</span>
             <Link href="/billing" className="font-semibold text-brand-600 hover:underline">
               {effectivePlan(user) === "free" ? "Upgrade" : "Manage"}
@@ -117,7 +117,7 @@ export default async function Dashboard() {
       ) : (
         <Card className="rows divide-y divide-rule overflow-hidden">
           {recent.map((c) => (
-            <Link key={c.id} href={`/campaigns/${c.id}`} className="row-link grid gap-2 px-5 py-4 sm:grid-cols-[1fr_180px_auto] sm:items-center sm:gap-6">
+            <Link key={c.id} href={`/campaigns/${c.id}`} className="row-link grid gap-2 px-5 py-4 sm:grid-cols-[minmax(0,1fr)_180px_auto] sm:items-center sm:gap-6">
               <span className="truncate font-semibold">{c.name}</span>
               <span className="text-sm text-muted tabular-nums">
                 {c.total > 0 ? (

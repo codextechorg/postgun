@@ -13,9 +13,9 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   await requireAdmin();
   return (
     <>
-      <nav aria-label="Admin sections" className="mb-8 flex gap-1 border-b border-rule pb-3 text-sm">
+      <nav aria-label="Admin sections" className="mb-8 flex gap-1 overflow-x-auto border-b border-rule pb-3 text-sm">
         {tabs.map((t) => (
-          <Link key={t.href} href={t.href} className="rounded-md px-3 py-1.5 font-semibold text-muted hover:bg-well hover:text-ink">
+          <Link key={t.href} href={t.href} className="rounded-md px-3 py-1.5 font-semibold whitespace-nowrap text-muted hover:bg-well hover:text-ink">
             {t.label}
           </Link>
         ))}

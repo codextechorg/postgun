@@ -24,20 +24,20 @@ export default async function ConnectionsPage() {
       />
       <div className="space-y-4">
         {accounts.map((a) => (
-          <Card key={a.id} className="p-5">
+          <Card key={a.id} className="p-4 sm:p-5">
             <div className="flex flex-wrap items-start justify-between gap-4">
-              <div>
-                <div className="flex items-center gap-2">
-                  <h2 className="font-wide text-lg font-bold">{a.label}</h2>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="font-wide text-lg font-bold wrap-anywhere">{a.label}</h2>
                   <Badge tone={a.verifiedAt ? "verified" : "failed"}>{a.verifiedAt ? "verified" : "unverified"}</Badge>
                 </div>
                 <dl className="mt-3 grid gap-x-8 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
                   <dt className="text-muted">Domain</dt>
-                  <dd className="font-semibold">{a.domain} ({a.region.toUpperCase()} region)</dd>
+                  <dd className="font-semibold wrap-anywhere">{a.domain} ({a.region.toUpperCase()} region)</dd>
                   <dt className="text-muted">API key</dt>
                   <dd className="font-mono text-xs leading-5">••••{a.apiKeyHint}</dd>
                   <dt className="text-muted">Default sender</dt>
-                  <dd>
+                  <dd className="wrap-anywhere">
                     {a.defaultFromName} &lt;{a.defaultFromLocal}@{a.domain}&gt;
                   </dd>
                 </dl>
@@ -55,7 +55,7 @@ export default async function ConnectionsPage() {
           </Card>
         ))}
 
-        <Card className="p-6 sm:p-8">
+        <Card className="p-4 sm:p-8">
           <h2 className="font-wide mb-1 text-lg font-bold">{accounts.length ? "Add another domain" : "Connect your first domain"}</h2>
           <p className="mb-6 text-sm text-muted">We check the key against Mailgun before saving. You&apos;ll find these values in your Mailgun dashboard.</p>
           <AddConnectionForm />

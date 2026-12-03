@@ -95,7 +95,7 @@ export default async function PricingPage() {
             <li>The same attachment for everyone (a programme, a slide deck)</li>
             <li>Unsubscribe handling and bounce suppression</li>
           </ul>
-          <div className="mt-auto pt-6"><ButtonLink href="/register" variant="secondary" className="w-full">Create free account</ButtonLink></div>
+          <div className="mt-auto pt-6"><ButtonLink href="/register" variant="secondary" className="w-full text-center whitespace-normal!">Create free account</ButtonLink></div>
         </Card>
 
         <Card className="flex flex-col border-2 border-brand-500 p-6">
@@ -120,7 +120,7 @@ export default async function PricingPage() {
               <span className="text-muted">Pro forever, no subscription. {left} left at this price.</span>
             </p>
           )}
-          <div className="mt-auto pt-6"><ButtonLink href="/register" className="w-full">Start free, upgrade when you send</ButtonLink></div>
+          <div className="mt-auto pt-6"><ButtonLink href="/register" className="w-full text-center whitespace-normal!">Start free, upgrade when you send</ButtonLink></div>
         </Card>
       </div>
       <p className="mt-4 text-sm text-muted">

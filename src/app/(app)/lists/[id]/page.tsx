@@ -83,8 +83,8 @@ export default async function ListPage({ params, searchParams }: PageProps<"/lis
       </div>
 
       <div className="mt-8 mb-3 flex flex-wrap items-center justify-between gap-3">
-        <form className="flex gap-2" role="search">
-          <Input name="q" type="search" aria-label="Search by email" defaultValue={q} placeholder="Search email" className="w-64" />
+        <form className="flex w-full gap-2 sm:w-auto" role="search">
+          <Input name="q" type="search" aria-label="Search by email" defaultValue={q} placeholder="Search email" className="sm:w-64" />
           <Button variant="secondary">Search</Button>
         </form>
         {Number(total) > 0 && (
@@ -116,7 +116,7 @@ export default async function ListPage({ params, searchParams }: PageProps<"/lis
                   <td className="px-4 py-2">
                     <input type="checkbox" name="contactId" value={r.id} aria-label={`Select ${r.email}`} className="h-4 w-4 accent-brand-500" />
                   </td>
-                  <td className="px-4 py-2">{r.email}</td>
+                  <td className="px-4 py-2 whitespace-nowrap">{r.email}</td>
                   {cols.map((c) => (
                     <td key={c.key} className="max-w-56 truncate px-4 py-2 text-muted">{r.data[c.key]}</td>
                   ))}

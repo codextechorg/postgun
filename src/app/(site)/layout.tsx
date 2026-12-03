@@ -13,9 +13,12 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
           <Link href="/" aria-label="Postgun home" className="rounded-md">
             <Logo />
           </Link>
-          <nav className="flex gap-2">
-            <ButtonLink href="/login" variant="ghost" className="max-sm:hidden">Sign in</ButtonLink>
-            <ButtonLink href="/register">Create account</ButtonLink>
+          <nav className="flex items-center gap-1 sm:gap-2">
+            <ButtonLink href="/login" variant="ghost" className="max-sm:px-2.5">Sign in</ButtonLink>
+            <ButtonLink href="/register" className="max-sm:px-3">
+              <span className="sm:hidden">Sign up</span>
+              <span className="max-sm:hidden">Create account</span>
+            </ButtonLink>
           </nav>
         </header>
       </div>

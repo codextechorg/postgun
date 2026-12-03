@@ -10,9 +10,9 @@ export default function Loading() {
       </div>
       <Card className="grid grid-cols-2 gap-6 p-5 sm:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="space-y-2">
-            <Skeleton className="h-3.5 w-20" />
-            <Skeleton className="h-7 w-16" />
+          <div key={i} className="min-w-0 space-y-2">
+            <Skeleton className="h-3.5 w-20 max-w-full" />
+            <Skeleton className="h-7 w-16 max-w-full" />
           </div>
         ))}
       </Card>
