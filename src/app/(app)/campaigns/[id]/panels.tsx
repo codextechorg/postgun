@@ -76,8 +76,8 @@ export function SetupForm({
         <Field label="Sender address">
           <div className="flex">
             <Input name="fromLocal" defaultValue={campaign.fromLocal || account?.defaultFromLocal} required className="rounded-r-none" />
-            <span className="flex shrink-0 items-center rounded-r-lg border border-l-0 border-rule bg-sunken px-3 text-sm text-muted">
-              @{account?.domain ?? "domain"}
+            <span className="flex max-w-[55%] shrink-0 items-center rounded-r-lg border border-l-0 border-rule bg-sunken px-3 text-sm text-muted" title={`@${account?.domain ?? "domain"}`}>
+              <span className="truncate">@{account?.domain ?? "domain"}</span>
             </span>
           </div>
         </Field>
@@ -202,12 +202,12 @@ export function AttachmentsPanel({
         {shared.length > 0 && (
           <ul className="divide-y divide-rule overflow-hidden rounded-lg border border-rule bg-surface">
             {shared.map((f) => (
-              <li key={f.id} className="flex items-center justify-between px-4 py-2 text-sm">
+              <li key={f.id} className="flex items-center justify-between gap-3 px-4 py-2 text-sm">
                 <span className="min-w-0 truncate">
                   {f.filename} <span className="text-faint tabular-nums">({(f.size / 1024).toFixed(0)} KB)</span>
                 </span>
                 <button
-                  className="shrink-0 text-xs font-semibold text-muted hover:text-stamp-700"
+                  className="-my-1 shrink-0 py-1 text-xs font-semibold text-muted hover:text-stamp-700"
                   onClick={async () => {
                     await removeFiles(campaign.id, `fileId=${f.id}`);
                     router.refresh();
@@ -256,14 +256,14 @@ export function AttachmentsPanel({
           <SubmitButton variant="secondary" disabled={locked}>Save pattern</SubmitButton>
         </form>
 
-        <div className="flex items-center justify-between text-sm">
-          <span>
+        <div className="flex items-center justify-between gap-3 text-sm">
+          <span className="min-w-0 wrap-anywhere">
             {bundleCount.toLocaleString()} file{bundleCount === 1 ? "" : "s"} uploaded
             {bundleSample.length > 0 && <span className="text-faint">, e.g. {bundleSample.join(", ")}{bundleCount > bundleSample.length ? "…" : ""}</span>}
           </span>
           {bundleCount > 0 && (
             <button
-              className="text-xs font-semibold text-muted hover:text-stamp-700"
+              className="-my-1 shrink-0 py-1 text-xs font-semibold text-muted hover:text-stamp-700"
               onClick={async () => {
                 if (!confirm("Remove all per-recipient files?")) return;
                 await removeFiles(campaign.id, "kind=bundle");
@@ -282,7 +282,7 @@ export function AttachmentsPanel({
             {check.missingCount > 0 && (
               <>
                 {" "}Recipients without one will be marked failed. Examples:
-                <ul className="mt-1 list-inside list-disc font-mono text-xs">
+                <ul className="mt-1 list-inside list-disc font-mono text-xs wrap-anywhere">
                   {check.missing.slice(0, 5).map((m) => (
                     <li key={m.email}>
                       {m.email}: {m.file || "(empty name)"}

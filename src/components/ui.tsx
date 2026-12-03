@@ -29,7 +29,7 @@ export function ButtonLink({
 }
 
 const fieldBase =
-  "w-full rounded-lg border border-rule bg-surface px-3 py-2 text-sm text-ink outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-faint hover:border-rule-strong focus:border-brand-500 focus:ring-4 focus:ring-brand-100";
+  "w-full min-w-0 rounded-lg border border-rule bg-surface px-3 py-2 text-base text-ink outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-faint hover:border-rule-strong focus:border-brand-500 focus:ring-4 focus:ring-brand-100 sm:text-sm";
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
   return <input className={cx(fieldBase, className)} {...props} />;
@@ -45,7 +45,7 @@ export function Select({ className, ...props }: ComponentProps<"select">) {
 
 export function Field({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
   return (
-    <label className="block space-y-1.5">
+    <label className="block min-w-0 space-y-1.5">
       <span className="text-sm font-semibold text-ink">{label}</span>
       {children}
       {hint && <span className="block text-xs text-muted">{hint}</span>}
@@ -62,7 +62,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
   return (
     <div className="mb-10 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
       <div className="min-w-0">
-        <h1 className="font-wide text-[2rem] leading-[1.05] font-extrabold text-balance sm:text-[2.5rem]">{title}</h1>
+        <h1 className="font-wide text-[2rem] leading-[1.05] font-extrabold text-balance wrap-break-word sm:text-[2.5rem]">{title}</h1>
         {description && <div className="mt-2.5 max-w-2xl text-[0.95rem] text-muted">{description}</div>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -97,7 +97,7 @@ const badgeTones: Record<string, [string, string]> = {
 export function Badge({ children, tone }: { children: ReactNode; tone?: string }) {
   const [box, dot] = badgeTones[tone ?? String(children)] ?? badgeTones.draft;
   return (
-    <span className={cx("inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize", box)}>
+    <span className={cx("inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap capitalize", box)}>
       <span className={cx("h-1.5 w-1.5 rounded-full", dot)} aria-hidden />
       {children}
     </span>
@@ -138,7 +138,7 @@ export function Notice({ tone = "error", children }: { tone?: "error" | "success
     info: "border-brand-100 bg-brand-50 text-brand-700",
   };
   return (
-    <div role={tone === "error" ? "alert" : "status"} className={cx("rise rounded-lg border px-3.5 py-2.5 text-sm", tones[tone])}>
+    <div role={tone === "error" ? "alert" : "status"} className={cx("rise rounded-lg border px-3.5 py-2.5 text-sm wrap-break-word", tones[tone])}>
       {children}
     </div>
   );
@@ -156,14 +156,14 @@ export function Segmented({ className, ...props }: ComponentProps<"div">) {
 export const segment = (active: boolean) =>
   cx("rounded-md px-3 py-1.5 font-semibold capitalize transition-[color,background-color,scale] duration-200 active:scale-95", active ? "bg-ink text-paper" : "text-muted hover:bg-well hover:text-ink");
 
-const pagerLink = "rounded-lg border border-rule bg-surface px-2.5 py-1 font-semibold text-ink transition-[border-color,translate] duration-200 hover:-translate-y-px hover:border-rule-strong active:translate-y-0";
+const pagerLink = "rounded-lg border border-rule bg-surface px-3 py-1.5 font-semibold text-ink transition-[border-color,translate] duration-200 hover:-translate-y-px hover:border-rule-strong active:translate-y-0";
 
 // Pass `pages` when the total is known, otherwise `hasNext`.
 export function Pager({ page, pages, hasNext, href }: { page: number; pages?: number; hasNext?: boolean; href: (page: number) => string }) {
   const next = pages ? page < pages : hasNext;
   if (page <= 1 && !next) return null;
   return (
-    <nav aria-label="Pagination" className="flex items-center gap-2 text-sm text-muted">
+    <nav aria-label="Pagination" className="flex flex-wrap items-center gap-2 text-sm text-muted">
       {page > 1 && <Link href={href(page - 1)} className={pagerLink}>Previous</Link>}
       <span className="tabular-nums">Page {page}{pages ? ` of ${pages}` : ""}</span>
       {next && <Link href={href(page + 1)} className={pagerLink}>Next</Link>}

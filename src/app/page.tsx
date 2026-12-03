@@ -132,16 +132,19 @@ export default async function Home() {
       <div className="mx-auto flex max-w-6xl flex-col px-4 sm:px-6">
         <header className="flex items-center justify-between py-6">
           <Logo />
-          <nav className="flex gap-2">
+          <nav className="flex items-center gap-1 sm:gap-2">
             {billingEnabled() && <ButtonLink href="/pricing" variant="ghost" className="max-sm:hidden">Pricing</ButtonLink>}
-            <ButtonLink href="/login" variant="ghost" className="max-sm:hidden">Sign in</ButtonLink>
-            <ButtonLink href="/register">Create account</ButtonLink>
+            <ButtonLink href="/login" variant="ghost" className="max-sm:px-2.5">Sign in</ButtonLink>
+            <ButtonLink href="/register" className="max-sm:px-3">
+              <span className="sm:hidden">Sign up</span>
+              <span className="max-sm:hidden">Create account</span>
+            </ButtonLink>
           </nav>
         </header>
 
-        <section className="grid items-center gap-16 pt-14 pb-20 lg:grid-cols-[1.15fr_1fr] lg:pt-20 lg:pb-28">
+        <section className="grid grid-cols-1 items-center gap-16 pt-10 pb-20 sm:pt-14 lg:grid-cols-[1.15fr_1fr] lg:pt-20 lg:pb-28">
           <div>
-            <h1 className="font-wide text-[2.6rem] leading-[0.98] font-black text-balance sm:text-[3.5rem] xl:text-[4.25rem]">
+            <h1 className="font-wide text-[2.2rem] leading-[0.98] min-[400px]:text-[2.6rem] font-black text-balance sm:text-[3.5rem] xl:text-[4.25rem]">
               Thousands of emails. Each one addressed by name.
             </h1>
             <p className="mt-7 max-w-xl text-lg leading-relaxed text-muted">

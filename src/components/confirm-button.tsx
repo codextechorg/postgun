@@ -42,12 +42,12 @@ export function ConfirmButton({ children, message, ...props }: ComponentProps<ty
         onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}
       >
         <div className={cx("h-1", destructive ? "bg-stamp-600" : "airmail")} aria-hidden />
-        <div className="p-6">
+        <div className="p-5 sm:p-6">
           <p id={titleId} className="font-wide text-lg font-bold">
             {label}?
           </p>
           <p className="mt-2 text-sm text-muted">{message}</p>
-          <div className="mt-6 flex justify-end gap-2">
+          <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button type="button" variant="secondary" autoFocus onClick={() => dialog.current?.close()}>
               Go back
             </Button>
